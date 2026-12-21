@@ -8,7 +8,9 @@
  *                                                 their text → data/meclis/text/<section>/<id>.txt
  *
  * Sections (all by default): laws, resolutions, transcripts, bills. Laws, resolutions and
- * transcripts are PDFs with a text layer, read with `pdftotext` (poppler: `brew install poppler`).
+ * transcripts are PDFs with a text layer, read with `pdftotext` (poppler: `brew install poppler`);
+ * older entries (laws before 2019 and the like) are pages with the text in them, kept as
+ * `page-<id>`.
  * A bill is an HTML page with one tab per reading; each reading's text is kept, as
  * `<id>.r1.txt`, `<id>.r2.txt`, `<id>.r3.txt`.
  *
@@ -88,10 +90,11 @@ async function get(url, tries = 3) {
   }
 }
 
-/** The items of one listing page */
+/** The items of one listing page, and how many entries the page had (0: past the last page) */
 function parseListing(html, section) {
   const items = [];
-  for (const block of html.split('<article class="post post-tp-24"').slice(1)) {
+  const blocks = html.split('<article class="post post-tp-24"').slice(1);
+  for (const block of blocks) {
     const a = block.match(/<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
     if (!a) continue;
     const href = a[1];
@@ -102,6 +105,17 @@ function parseListing(html, section) {
       const id = href.match(/id=(\d+)/)?.[1];
       if (!id || !/par=0/.test(href)) continue;
       items.push({ id, title, date: isoDate(head), url: `${SITE}/news-layihe.php?id=${id}&lang=az&par=0` });
+    } else if (/^news-[a-z]+\.php\?id=\d+/.test(href)) {
+      // Older entries (laws before 2019 and the like) are a page with the text in it, not a PDF
+      const n = href.match(/id=(\d+)/)[1];
+      items.push({
+        id: `page-${n}`,
+        title,
+        date: isoDate(head) ?? isoDate(title),
+        number: head.match(/Nömrə:\s*(\S+)/)?.[1] ?? null,
+        url: `${SITE}/${href.replace(/&lang=\w+/, '')}&lang=az`,
+        format: 'html',
+      });
     } else {
       if (!/\.pdf$/i.test(href)) continue;
       const file = decodeURIComponent(href.split('/').pop());
@@ -114,7 +128,7 @@ function parseListing(html, section) {
       });
     }
   }
-  return items;
+  return { items, entries: blocks.length };
 }
 
 function readJsonl(file) {
@@ -133,10 +147,10 @@ async function list(section) {
   for (let p = 0; p < MAX_PAGES; p++) {
     const res = await get(`${SITE}/${page}?p=${p}&cat=${cat}&lang=az`);
     if (res.status !== 200) { console.warn(`${section}: page ${p} answered ${res.status}`); break; }
-    const items = parseListing(await res.text(), section);
+    const { items, entries } = parseListing(await res.text(), section);
     // Past the last page the site answers an empty list, or repeats the last page
-    if (!items.length || items[0].id === prevFirst) break;
-    prevFirst = items[0].id;
+    if (!entries || (items.length && items[0].id === prevFirst)) break;
+    if (items.length) prevFirst = items[0].id;
     for (const item of items) {
       if (seen.has(item.id)) continue;
       seen.add(item.id);
@@ -147,6 +161,16 @@ async function list(section) {
   }
   await new Promise((r) => out.end(r));
   console.log(`${section}: ${added} new, ${seen.size} in all`);
+}
+
+/** An older entry's page: the text is the article inside .post-content, under its title */
+function pageText(html) {
+  const start = html.indexOf('<div class="post-content">');
+  if (start < 0) return '';
+  const article = html.slice(start, html.indexOf('</article>', start))
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<div class="meta-tp-5">[\s\S]*?<\/div>/, '');
+  return htmlText(article).replace(/\n*Fayl şəklində yüklə\s*$/, '').trim();
 }
 
 /** A bill's readings: one `tab-item` per reading; the last tab is the public-comment form */
@@ -181,6 +205,19 @@ async function fetchSection(section, limit = Infinity) {
         const target = path.join(texts, `${safe}.r${i + 1}.txt`);
         if (!fs.existsSync(target)) fs.writeFileSync(target, text + '\n');
       });
+    } else if (item.format === 'html') {
+      const raw = path.join(files, `${safe}.html`);
+      const target = path.join(texts, `${safe}.txt`);
+      if (!fs.existsSync(raw)) {
+        const res = await get(item.url);
+        if (res.status !== 200) { failed++; continue; }
+        fs.writeFileSync(raw, await res.text());
+      }
+      if (!fs.existsSync(target)) {
+        const text = pageText(fs.readFileSync(raw, 'utf8'));
+        if (text.split(/\s+/).length < 20) { failed++; continue; }
+        fs.writeFileSync(target, text + '\n');
+      }
     } else {
       const raw = path.join(files, `${safe}.pdf`);
       const target = path.join(texts, `${safe}.txt`);
