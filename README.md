@@ -1,0 +1,37 @@
+# Azad Bilik · Korpus
+
+An open corpus of Azerbaijani text for language work: training and testing language models, spell-checkers, script converters and search. This repository holds the collectors, the permissions register and the build. The data itself is published on Hugging Face, not here.
+
+## Sources
+
+| Part | Source | Rights | State |
+|---|---|---|---|
+| Literature | [kitabxana.az](https://kitabxana.az), through `pnpm parse export-dataset` in [azadbilik/kitabxana](https://github.com/azadbilik/kitabxana) | Public domain (life + 70) | Built: 30,825 works, 9.0M words |
+| Permitted works | Living authors and their families, kitabxana.az texts | The open licence each granted, from [`permissions/register.csv`](permissions/register.csv) | Register empty: needs entries |
+| Laws | [e-qanun.az](https://e-qanun.az), the Ministry of Justice's database of legal acts (`collectors/eqanun.mjs`) | Official acts, not protected by copyright | Act details collect from anywhere; full texts only from an Azerbaijani connection |
+| Parliament | [meclis.gov.az](https://meclis.gov.az): laws, bills, session agendas | Official documents | Not started |
+| News and articles | Outlets that granted an open licence, from the register | As granted | Not started |
+| Donated text | People's own writing, given under CC0 through a form on azadbilik.org | CC0, with consent | Not started |
+
+## Rules
+
+- **Only text we may give away.** Every row carries its licence. Nothing goes in on "it's online anyway".
+- **No collecting individuals.** Social media posts, comments and classified ads stay out: they are personal data and the platforms forbid it. Informal language comes from people who donate their own text.
+- **Organisations, not people**, for any official source: no profiles built from court cases or registers.
+- **Provenance on every row**: source, URL, date collected, and how the text was made.
+
+## Collecting
+
+Node 22 or newer, no dependencies.
+
+```bash
+npm run eqanun -- acts            # details of every act → data/eqanun/acts.jsonl (one request a second; ~18 h for all)
+npm run eqanun -- acts --from 60000
+npm run eqanun -- texts           # full texts → data/eqanun/texts/ (needs an Azerbaijani connection)
+```
+
+`data/` is ignored by git. Collectors resume where they stopped.
+
+## Permissions
+
+See [`permissions/README.md`](permissions/README.md). The register says who granted what. The signed letters and emails are kept privately, outside this repository.

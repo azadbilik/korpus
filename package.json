@@ -1,0 +1,10 @@
+{
+  "name": "azadbilik-korpus",
+  "private": true,
+  "type": "module",
+  "description": "Open Azerbaijani text corpus: collectors and build",
+  "scripts": {
+    "eqanun": "node collectors/eqanun.mjs"
+  },
+  "engines": { "node": ">=22" }
+}
