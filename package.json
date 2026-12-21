@@ -5,7 +5,10 @@
   "description": "Open Azerbaijani text corpus: collectors and build",
   "scripts": {
     "eqanun": "node collectors/eqanun.mjs",
-    "meclis": "node collectors/meclis.mjs"
+    "meclis": "node collectors/meclis.mjs",
+    "donations": "node collectors/donations.mjs"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  }
 }

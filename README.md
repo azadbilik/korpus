@@ -11,7 +11,7 @@ An open corpus of Azerbaijani text for language work: training and testing langu
 | Laws | [e-qanun.az](https://e-qanun.az), the Ministry of Justice's database of legal acts (`collectors/eqanun.mjs`) | Official acts, not protected by copyright | Act details collect from anywhere; full texts only from an Azerbaijani connection |
 | Parliament | [meclis.gov.az](https://meclis.gov.az): laws, resolutions, session transcripts (2018 on), current bills with each reading (`collectors/meclis.mjs`) | Official documents | Collecting |
 | News and articles | Outlets that granted an open licence, from the register | As granted | Not started |
-| Donated text | People's own writing, given under CC0 through a form on azadbilik.org | CC0, with consent | Not started |
+| Donated text | People's own writing, given under CC0 through [azadbilik.org/bagisla](https://azadbilik.org/bagisla/), once an editor accepts it in kitabxana's admin (`collectors/donations.mjs`) | CC0, with consent | Collecting |
 
 ## Rules
 
@@ -30,9 +30,12 @@ npm run eqanun -- acts --from 60000
 npm run eqanun -- texts           # full texts → data/eqanun/texts/ (needs an Azerbaijani connection)
 npm run meclis -- list            # parliament listings → data/meclis/<section>.jsonl
 npm run meclis -- fetch           # PDFs and bill pages, and their text (needs poppler's pdftotext)
+KITABXANA_TOKEN=… npm run donations   # accepted donations → data/donations/donations.jsonl
 ```
 
 The parliament texts come out as `pdftotext` gives them: hard-wrapped lines, page numbers, headers. Joining lines and dropping page furniture is a build step, not the collector's job. Old bills are not kept: the site shows only the current ones.
+
+Donations need an editor's token: sign in at kitabxana.az/admin and copy `token` from the browser's local storage (it lasts 8 hours; never commit it). Each run rewrites the file, so a donation an editor later rejects drops out. The rows carry no email, editor's note or exact time.
 
 `data/` is ignored by git. Collectors resume where they stopped.
 
