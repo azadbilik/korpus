@@ -36,6 +36,10 @@ The parliament texts come out as `pdftotext` gives them: hard-wrapped lines, pag
 
 `data/` is ignored by git. Collectors resume where they stopped.
 
+## Licence
+
+The code is under the [MIT licence](LICENSE). The corpus data carries the licence of each row: public domain, CC0, or the open licence its rights holder granted.
+
 ## Permissions
 
 See [`permissions/README.md`](permissions/README.md). The register says who granted what. The signed letters and emails are kept privately, outside this repository.
