@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+/**
+ * Puts a release together in data/release/ and writes its dataset card:
+ *
+ *   literature/   kitabxana's export: `pnpm parse export-dataset --out <korpus>/data/release/literature`
+ *   parliament/   node build/parliament.mjs
+ *   donations/    copied from data/donations (npm run donations), when there are any
+ *
+ * Then upload data/release/ to Hugging Face (see README). Nothing here uploads.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const DATA = path.resolve(import.meta.dirname, '../data');
+const REL = path.join(DATA, 'release');
+const fmt = (n) => n.toLocaleString('en-US');
+
+function readJsonl(file) {
+  return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+}
+function need(file, how) {
+  if (!fs.existsSync(file)) throw new Error(`${path.relative(DATA, file)} is missing: ${how}`);
+}
+
+need(path.join(REL, 'literature/stats.json'), 'run kitabxana\'s export-dataset into data/release/literature');
+need(path.join(REL, 'parliament/parliament.stats.json'), 'run node build/parliament.mjs');
+
+const lit = JSON.parse(fs.readFileSync(path.join(REL, 'literature/stats.json'), 'utf8'));
+const parl = JSON.parse(fs.readFileSync(path.join(REL, 'parliament/parliament.stats.json'), 'utf8'));
+const authors = readJsonl(path.join(REL, 'literature/authors.jsonl')).length;
+
+// Donations: only accepted ones ever reach data/donations; an empty file means none yet
+const donSrc = path.join(DATA, 'donations/donations.jsonl');
+const donations = fs.existsSync(donSrc) ? readJsonl(donSrc) : [];
+fs.rmSync(path.join(REL, 'donations'), { recursive: true, force: true });
+if (donations.length) {
+  fs.mkdirSync(path.join(REL, 'donations'), { recursive: true });
+  fs.copyFileSync(donSrc, path.join(REL, 'donations/donations.jsonl'));
+}
+const donWords = donations.reduce((n, r) => n + r.words, 0);
+
+const parlRows = Object.values(parl).reduce((n, s) => n + s.rows, 0);
+const parlWords = Object.values(parl).reduce((n, s) => n + s.words, 0);
+const pending = Object.entries(parl).filter(([, s]) => s.missing).map(([k, s]) => `${s.missing} ${k}`);
+const totalRows = lit.works.included + lit.translations.included + parlRows + donations.length;
+const totalWords = lit.works.words + lit.translations.words + parlWords + donWords;
+const label = { laws: 'Laws', resolutions: 'Resolutions', transcripts: 'Session transcripts', bills: 'Bill readings' };
+
+const vars = {
+  date: new Date().toISOString().slice(0, 10),
+  sizeCategory: totalRows < 100_000 ? '10K<n<100K' : '100K<n<1M',
+  totalRows: fmt(totalRows),
+  totalWords: fmt(totalWords),
+  litRows: fmt(lit.works.included),
+  litWords: fmt(lit.works.words),
+  trRows: fmt(lit.translations.included),
+  trWords: fmt(lit.translations.words),
+  authorRows: fmt(authors),
+  parlRows: fmt(parlRows),
+  parlWords: fmt(parlWords),
+  faShare: `${Math.round((100 * (lit.works.wordsByLang.FA ?? 0)) / lit.works.words)}%`,
+  excludedWorks: fmt(lit.excluded.works['author not public domain'] ?? 0),
+  parlTable: ['| Section | Documents | Words |', '|---|---:|---:|',
+    ...Object.entries(parl).map(([k, s]) => `| ${label[k] ?? k} | ${fmt(s.rows)} | ${fmt(s.words)} |`)].join('\n'),
+  pendingNote: pending.length
+    ? `Listed on meclis.gov.az but without text in this release: ${pending.join(', ')} (not yet downloaded, or the site serves a broken file).`
+    : 'Every document listed on meclis.gov.az when this release was built has its text.',
+  donationsConfig: donations.length
+    ? '- config_name: donations\n  data_files:\n  - split: train\n    path: donations/donations.jsonl\n'
+    : '',
+  donationsRow: donations.length
+    ? `| \`donations\` | People's own writing, given through [azadbilik.org/bagisla](https://azadbilik.org/bagisla/) | ${fmt(donations.length)} | ${fmt(donWords)} | CC0, given by the writer |\n`
+    : '',
+  donationsSection: donations.length
+    ? `## Donations\n\nEveryday writing (letters, diaries, stories, poems) that people gave under CC0 through [azadbilik.org/bagisla](https://azadbilik.org/bagisla/). Each donor confirmed the text is their own, contains no one's personal details, and that they are 16 or older; an editor read every text before it went in. Rows carry no names, emails or exact times. Fields: \`id\`, \`text\`, \`title\`, \`kind\`, \`script\`, \`region\`, \`year_written\`, \`words\`, \`donated_on\`, \`consent_version\`, \`license\`, \`source\`, \`transcription\`, \`needs_review\`, \`collected\`.\n\n`
+    : 'Donated writing from [azadbilik.org/bagisla](https://azadbilik.org/bagisla/) joins in a later release.\n\n',
+};
+
+let card = fs.readFileSync(path.join(import.meta.dirname, 'card.md'), 'utf8');
+card = card.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+  if (!(k in vars)) throw new Error(`card.md: no value for {{${k}}}`);
+  return vars[k];
+});
+fs.writeFileSync(path.join(REL, 'README.md'), card);
+
+// Not for upload: kept beside the release for checking
+const upload = ['README.md', 'literature/README.md', 'literature/works.jsonl', 'literature/translations.jsonl',
+  'literature/authors.jsonl', 'parliament/parliament.jsonl', ...(donations.length ? ['donations/donations.jsonl'] : [])];
+let bytes = 0;
+for (const f of upload) bytes += fs.statSync(path.join(REL, f)).size;
+console.log(`release ${vars.date}: ${vars.totalRows} documents, ${vars.totalWords} words, ${(bytes / 1e6).toFixed(0)} MB to upload`);
+console.log(`  literature ${vars.litRows} · translations ${vars.trRows} · parliament ${vars.parlRows} · donations ${donations.length}`);
+fs.writeFileSync(path.join(REL, 'upload.txt'), upload.join('\n') + '\n');

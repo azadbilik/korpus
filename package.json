@@ -6,7 +6,10 @@
   "scripts": {
     "eqanun": "node collectors/eqanun.mjs",
     "meclis": "node collectors/meclis.mjs",
-    "donations": "node collectors/donations.mjs"
+    "donations": "node collectors/donations.mjs",
+    "build:parliament": "node build/parliament.mjs",
+    "build:release": "node build/release.mjs",
+    "test": "node --test build/"
   },
   "engines": {
     "node": ">=22"

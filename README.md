@@ -9,7 +9,7 @@ An open corpus of Azerbaijani text for language work: training and testing langu
 | Literature | [kitabxana.az](https://kitabxana.az), through `pnpm parse export-dataset` in [azadbilik/kitabxana](https://github.com/azadbilik/kitabxana) | Public domain (life + 70) | Built: 30,825 works, 9.0M words |
 | Permitted works | Living authors and their families, kitabxana.az texts | The open licence each granted, from [`permissions/register.csv`](permissions/register.csv) | Register empty: needs entries |
 | Laws | [e-qanun.az](https://e-qanun.az), the Ministry of Justice's database of legal acts (`collectors/eqanun.mjs`) | Official acts, not protected by copyright | Act details collect from anywhere; full texts only from an Azerbaijani connection |
-| Parliament | [meclis.gov.az](https://meclis.gov.az): laws, resolutions, session transcripts (2018 on), current bills with each reading (`collectors/meclis.mjs`) | Official documents | Collecting |
+| Parliament | [meclis.gov.az](https://meclis.gov.az): laws, resolutions, session transcripts (2005 on), current bills with each reading (`collectors/meclis.mjs`) | Official documents | Built: 6,365 documents, 16.2M words |
 | News and articles | Outlets that granted an open licence, from the register | As granted | Not started |
 | Donated text | People's own writing, given under CC0 through [azadbilik.org/bagisla](https://azadbilik.org/bagisla/), once an editor accepts it in kitabxana's admin (`collectors/donations.mjs`) | CC0, with consent | Collecting |
 
@@ -38,6 +38,26 @@ The parliament texts come out as `pdftotext` gives them: hard-wrapped lines, pag
 Donations need an editor's token: sign in at kitabxana.az/admin and copy `token` from the browser's local storage (it lasts 8 hours; never commit it). Each run rewrites the file, so a donation an editor later rejects drops out. The rows carry no email, editor's note or exact time.
 
 `data/` is ignored by git. Collectors resume where they stopped.
+
+## Building a release
+
+```bash
+pnpm parse export-dataset --out ~/WebstormProjects/azadbilik-korpus/data/release/literature \
+  --permissions ~/WebstormProjects/azadbilik-korpus/permissions/register.csv   # in kitabxana
+npm run build:parliament    # data/meclis → data/release/parliament/, cleaned
+npm run build:release       # donations in, dataset card written, data/release/upload.txt lists what goes up
+npm test                    # the cleaning rules
+```
+
+The parliament build joins hard-wrapped lines into paragraphs, drops page numbers and table figures, joins words broken over a line and closes up letter-spaced headings (`build/clean.mjs`). The card is `build/card.md`; every number in it comes from the data.
+
+Upload to the Hugging Face dataset `azadbilik/korpus` (CC0):
+
+```bash
+hf upload azadbilik/korpus data/release . --repo-type dataset \
+  --include README.md --include 'literature/README.md' --include 'literature/*.jsonl' \
+  --include 'parliament/*.jsonl' --include 'donations/*.jsonl'
+```
 
 ## Licence
 
