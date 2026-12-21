@@ -4,7 +4,8 @@
   "type": "module",
   "description": "Open Azerbaijani text corpus: collectors and build",
   "scripts": {
-    "eqanun": "node collectors/eqanun.mjs"
+    "eqanun": "node collectors/eqanun.mjs",
+    "meclis": "node collectors/meclis.mjs"
   },
   "engines": { "node": ">=22" }
 }

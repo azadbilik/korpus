@@ -9,7 +9,7 @@ An open corpus of Azerbaijani text for language work: training and testing langu
 | Literature | [kitabxana.az](https://kitabxana.az), through `pnpm parse export-dataset` in [azadbilik/kitabxana](https://github.com/azadbilik/kitabxana) | Public domain (life + 70) | Built: 30,825 works, 9.0M words |
 | Permitted works | Living authors and their families, kitabxana.az texts | The open licence each granted, from [`permissions/register.csv`](permissions/register.csv) | Register empty: needs entries |
 | Laws | [e-qanun.az](https://e-qanun.az), the Ministry of Justice's database of legal acts (`collectors/eqanun.mjs`) | Official acts, not protected by copyright | Act details collect from anywhere; full texts only from an Azerbaijani connection |
-| Parliament | [meclis.gov.az](https://meclis.gov.az): laws, bills, session agendas | Official documents | Not started |
+| Parliament | [meclis.gov.az](https://meclis.gov.az): laws, resolutions, session transcripts (2018 on), current bills with each reading (`collectors/meclis.mjs`) | Official documents | Collecting |
 | News and articles | Outlets that granted an open licence, from the register | As granted | Not started |
 | Donated text | People's own writing, given under CC0 through a form on azadbilik.org | CC0, with consent | Not started |
 
@@ -28,7 +28,11 @@ Node 22 or newer, no dependencies.
 npm run eqanun -- acts            # details of every act → data/eqanun/acts.jsonl (one request a second; ~18 h for all)
 npm run eqanun -- acts --from 60000
 npm run eqanun -- texts           # full texts → data/eqanun/texts/ (needs an Azerbaijani connection)
+npm run meclis -- list            # parliament listings → data/meclis/<section>.jsonl
+npm run meclis -- fetch           # PDFs and bill pages, and their text (needs poppler's pdftotext)
 ```
+
+The parliament texts come out as `pdftotext` gives them: hard-wrapped lines, page numbers, headers. Joining lines and dropping page furniture is a build step, not the collector's job. Old bills are not kept: the site shows only the current ones.
 
 `data/` is ignored by git. Collectors resume where they stopped.
 
