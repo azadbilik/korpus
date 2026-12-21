@@ -48,9 +48,11 @@ pnpm parse export-dataset --out ~/WebstormProjects/azadbilik-korpus/data/release
   --permissions ~/WebstormProjects/azadbilik-korpus/permissions/register.csv   # in kitabxana
 npm run build:parliament    # data/meclis → data/release/parliament/, cleaned
 npm run build:release       # normalise, drop duplicates, hold out the test split (build/finish.mjs), write the card;
-                            # data/release/upload.txt lists what goes up
+                            # also the benchmark and its baselines; data/release/upload.txt lists what goes up
 npm test                    # the cleaning rules
 ```
+
+The benchmark (`build/benchmark.mjs`) is made from the test split: 635 fill-in-the-word items (four options sharing a suffix and a frequency) and 626 diacritics items (text typed without ə ı ö ü ş ç ğ, scored on words with more than one real spelling). `benchmark/score.py` scores predictions; `build/baselines.mjs` gives the floor (cloze 25%, diacritics 82.6% on ambiguous words with a word list).
 
 The parliament build joins hard-wrapped lines into paragraphs, drops page numbers and table figures, joins words broken over a line and closes up letter-spaced headings (`build/clean.mjs`). The card is `build/card.md`; every number in it comes from the data.
 
@@ -61,6 +63,7 @@ hf upload azadbilik/korpus data/release . --repo-type dataset \
   --include README.md --include 'literature/README.md' --include 'literature/train.jsonl' \
   --include 'literature/test.jsonl' --include 'literature/translations.jsonl' --include 'literature/authors.jsonl' \
   --include 'parliament/train.jsonl' --include 'parliament/test.jsonl' --include 'donations/*.jsonl' \
+  --include 'benchmark/cloze.jsonl' --include 'benchmark/diacritics.jsonl' --include 'benchmark/score.py' \
   --delete 'literature/works.jsonl' --delete 'parliament/parliament.jsonl'
 ```
 

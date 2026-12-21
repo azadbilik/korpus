@@ -13,6 +13,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { finish } from './finish.mjs';
 
 const DATA = path.resolve(import.meta.dirname, '../data');
@@ -69,6 +70,25 @@ const totalRows = litRows + lit.translations.included + parlRows + donations.len
 const totalWords = litWords + lit.translations.words + parlWords + donWords;
 const label = { laws: 'Laws', resolutions: 'Resolutions', transcripts: 'Session transcripts', bills: 'Bill readings' };
 
+// The benchmark is made from the splits just written, and its baselines scored with the same
+// score.py users run
+execFileSync(process.execPath, [path.join(import.meta.dirname, 'benchmark.mjs')], { stdio: 'inherit' });
+execFileSync(process.execPath, [path.join(import.meta.dirname, 'baselines.mjs')], { stdio: 'ignore' });
+fs.copyFileSync(path.resolve(import.meta.dirname, '../benchmark/score.py'), path.join(REL, 'benchmark/score.py'));
+const scoreOf = (task, baseline) => JSON.parse(execFileSync('python3', ['-I', path.join(REL, 'benchmark/score.py'), task,
+  path.join(REL, `benchmark/${task}.jsonl`), path.join(REL, `benchmark/baselines/${task}-${baseline}.jsonl`)], { encoding: 'utf8' })).all;
+const bench = {
+  cloze: readJsonl(path.join(REL, 'benchmark/cloze.jsonl')),
+  diacritics: readJsonl(path.join(REL, 'benchmark/diacritics.jsonl')),
+};
+const ambiguousWords = bench.diacritics.reduce((n, x) => n + x.ambiguous_words.length, 0);
+const base = {
+  random: scoreOf('cloze', 'random'),
+  frequency: scoreOf('cloze', 'frequency'),
+  unchanged: scoreOf('diacritics', 'unchanged'),
+  dictionary: scoreOf('diacritics', 'dictionary'),
+};
+
 const vars = {
   date: new Date().toISOString().slice(0, 10),
   sizeCategory: totalRows < 100_000 ? '10K<n<100K' : '100K<n<1M',
@@ -86,6 +106,16 @@ const vars = {
   testWords: fmt(testWords),
   dupes: fmt(dupes),
   normalized: fmt(normalized),
+  erginWorks: fmt(kept(part.literature).filter((r) => r.source === 'ergin').length),
+  clozeItems: fmt(bench.cloze.length),
+  diacItems: fmt(bench.diacritics.length),
+  ambiguousWords: fmt(ambiguousWords),
+  clozeRandom: base.random.accuracy,
+  clozeFrequency: base.frequency.accuracy,
+  diacUnchangedAmb: base.unchanged.ambiguous_word_accuracy,
+  diacUnchangedMarked: base.unchanged.marked_word_accuracy,
+  diacDictAmb: base.dictionary.ambiguous_word_accuracy,
+  diacDictMarked: base.dictionary.marked_word_accuracy,
   excludedWorks: fmt(lit.excluded.works['author not public domain'] ?? 0),
   parlTable: ['| Section | Documents | Words |', '|---|---:|---:|',
     ...Object.entries(parl).map(([k, s]) => `| ${label[k] ?? k} | ${fmt(s.rows)} | ${fmt(s.words)} |`)].join('\n'),
@@ -112,7 +142,8 @@ fs.writeFileSync(path.join(REL, 'README.md'), card);
 
 // Not for upload: kept beside the release for checking
 const upload = ['README.md', 'literature/README.md', 'literature/train.jsonl', 'literature/test.jsonl', 'literature/translations.jsonl',
-  'literature/authors.jsonl', 'parliament/train.jsonl', 'parliament/test.jsonl', ...(donations.length ? ['donations/train.jsonl', 'donations/test.jsonl'] : [])];
+  'literature/authors.jsonl', 'parliament/train.jsonl', 'parliament/test.jsonl',
+  'benchmark/cloze.jsonl', 'benchmark/diacritics.jsonl', 'benchmark/score.py', ...(donations.length ? ['donations/train.jsonl', 'donations/test.jsonl'] : [])];
 let bytes = 0;
 for (const f of upload) bytes += fs.statSync(path.join(REL, f)).size;
 console.log(`release ${vars.date}: ${vars.totalRows} documents, ${vars.totalWords} words, ${(bytes / 1e6).toFixed(0)} MB to upload`);

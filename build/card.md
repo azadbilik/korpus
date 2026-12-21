@@ -36,6 +36,14 @@ configs:
   data_files:
   - split: train
     path: literature/authors.jsonl
+- config_name: benchmark_cloze
+  data_files:
+  - split: test
+    path: benchmark/cloze.jsonl
+- config_name: benchmark_diacritics
+  data_files:
+  - split: test
+    path: benchmark/diacritics.jsonl
 - config_name: parliament
   data_files:
   - split: train
@@ -75,12 +83,40 @@ The texts come from the PDFs' text layer (`text-layer`) or from the site's pages
 
 The build puts every text in Unicode NFC, replaces the Cyrillic «ә» with the Latin «ə» in Latin-script text ({{normalized}} rows changed), and drops exact duplicates ({{dupes}} rows).
 
+## Benchmark
+
+Two tasks for measuring how well a model knows Azerbaijani, made from the test split, so no model trained on this corpus has seen them. Azerbaijani in today's Latin spelling; items come from both literature and parliament, at most 60 from one text.
+
+| Config | Task | Items | Score |
+|---|---|---:|---|
+| `benchmark_cloze` | A sentence with one word blanked (`___`) and four options. The three wrong ones end in the same three letters as the right one (the same suffix) and are about as common, so neither grammar nor word frequency alone decides. | {{clozeItems}} | Accuracy |
+| `benchmark_diacritics` | A sentence typed without Azerbaijani letters (ə→e, ı→i, ö→o, ü→u, ş→s, ç→c, ğ→g), as people type without an Azerbaijani keyboard. Put the letters back. | {{diacItems}} | Accuracy on the {{ambiguousWords}} ambiguous words (`ambiguous_words`), whose stripped form has more than one real spelling: «seher» is *səhər* (morning) or *şəhər* (city) |
+
+Baselines, from `benchmark/score.py`:
+
+| Baseline | Cloze | Diacritics: ambiguous words | Diacritics: all words with ə ı ö ü ş ç ğ |
+|---|---:|---:|---:|
+| Random option / input left as it is | {{clozeRandom}}% | {{diacUnchangedAmb}}% | {{diacUnchangedMarked}}% |
+| Most common option / most common spelling in the train split | {{clozeFrequency}}% | {{diacDictAmb}}% | {{diacDictMarked}}% |
+
+A word list already restores most words; the ambiguous ones need the sentence, which is where a model has to show it understands it.
+
+To score a model, write one JSON line per item with its `id` and, for cloze, `answer` (the option's index, 0–3), or for diacritics, `output` (the restored sentence), then run:
+
+```bash
+python benchmark/score.py cloze benchmark/cloze.jsonl predictions.jsonl
+python benchmark/score.py diacritics benchmark/diacritics.jsonl predictions.jsonl
+```
+
+Scores come overall and per part (literature, parliament). The script has no dependencies. Do not train on the test split if you report these scores.
+
 ## Every row says where it came from
 
 Each row carries its source, URL, licence, how the text was made (`transcription`) and `needs_review`. `needs_review: true` marks text taken from scans and not yet proofread, or text with characters the source served broken. For a clean test set, keep `needs_review: false`.
 
 ## Known gaps
 
+- {{erginWorks}} literature works from Muharrem Ergin's editions give old Turkic texts in Turkish scholarly transcription (â, and k for q), not today's Azerbaijani spelling; drop `source` = `ergin` if that matters. The benchmark leaves them out.
 - Literature by authors still under copyright is left out ({{excludedWorks}} works on kitabxana.az), and so are folk literature and translations whose translator's dates are not checked.
 - Session transcripts start in December 2005, and the site keeps only the current bills.
 - {{pendingNote}}
