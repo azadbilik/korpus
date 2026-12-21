@@ -4,12 +4,16 @@
  *
  *   literature/   kitabxana's export: `pnpm parse export-dataset --out <korpus>/data/release/literature`
  *   parliament/   node build/parliament.mjs
- *   donations/    copied from data/donations (npm run donations), when there are any
+ *   donations/    from data/donations (npm run donations), when there are any
+ *
+ * finish.mjs then normalises, drops duplicates and holds out a test split:
+ * each part is written as <part>/train.jsonl and <part>/test.jsonl, which are what go up.
  *
  * Then upload data/release/ to Hugging Face (see README). Nothing here uploads.
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { finish } from './finish.mjs';
 
 const DATA = path.resolve(import.meta.dirname, '../data');
 const REL = path.join(DATA, 'release');
@@ -31,19 +35,38 @@ const authors = readJsonl(path.join(REL, 'literature/authors.jsonl')).length;
 
 // Donations: only accepted ones ever reach data/donations; an empty file means none yet
 const donSrc = path.join(DATA, 'donations/donations.jsonl');
-const donations = fs.existsSync(donSrc) ? readJsonl(donSrc) : [];
-fs.rmSync(path.join(REL, 'donations'), { recursive: true, force: true });
-if (donations.length) {
-  fs.mkdirSync(path.join(REL, 'donations'), { recursive: true });
-  fs.copyFileSync(donSrc, path.join(REL, 'donations/donations.jsonl'));
-}
-const donWords = donations.reduce((n, r) => n + r.words, 0);
+const donationRows = fs.existsSync(donSrc) ? readJsonl(donSrc) : [];
 
-const parlRows = Object.values(parl).reduce((n, s) => n + s.rows, 0);
-const parlWords = Object.values(parl).reduce((n, s) => n + s.words, 0);
+const finished = finish([
+  { name: 'literature', rows: readJsonl(path.join(REL, 'literature/works.jsonl')), script: (r) => r.script, group: (r) => r.id },
+  { name: 'parliament', rows: readJsonl(path.join(REL, 'parliament/parliament.jsonl')), script: () => 'Latn', group: (r) => r.id.replace(/-r\d+$/, '') },
+  { name: 'donations', rows: donationRows, script: (r) => r.script, group: (r) => r.id },
+]);
+const part = Object.fromEntries(finished.map((f) => [f.name, f]));
+fs.rmSync(path.join(REL, 'donations'), { recursive: true, force: true });
+for (const f of finished) {
+  if (!f.train.length && !f.test.length) continue;
+  fs.mkdirSync(path.join(REL, f.name), { recursive: true });
+  for (const split of ['train', 'test']) {
+    fs.writeFileSync(path.join(REL, f.name, `${split}.jsonl`), f[split].map((r) => JSON.stringify(r)).join('\n') + (f[split].length ? '\n' : ''));
+  }
+}
+const kept = (f) => [...f.train, ...f.test];
+const sumWords = (rows) => rows.reduce((n, r) => n + (r.words ?? 0), 0);
+const donations = kept(part.donations);
+const donWords = sumWords(donations);
+const litRows = kept(part.literature).length;
+const litWords = sumWords(kept(part.literature));
+const parlRows = kept(part.parliament).length;
+const parlWords = sumWords(kept(part.parliament));
+const testRows = finished.reduce((n, f) => n + f.test.length, 0);
+const testWords = finished.reduce((n, f) => n + sumWords(f.test), 0);
+const dupes = finished.reduce((n, f) => n + f.stats.duplicates, 0);
+const normalized = finished.reduce((n, f) => n + f.stats.normalized, 0);
+
 const pending = Object.entries(parl).filter(([, s]) => s.missing).map(([k, s]) => `${s.missing} ${k}`);
-const totalRows = lit.works.included + lit.translations.included + parlRows + donations.length;
-const totalWords = lit.works.words + lit.translations.words + parlWords + donWords;
+const totalRows = litRows + lit.translations.included + parlRows + donations.length;
+const totalWords = litWords + lit.translations.words + parlWords + donWords;
 const label = { laws: 'Laws', resolutions: 'Resolutions', transcripts: 'Session transcripts', bills: 'Bill readings' };
 
 const vars = {
@@ -51,14 +74,18 @@ const vars = {
   sizeCategory: totalRows < 100_000 ? '10K<n<100K' : '100K<n<1M',
   totalRows: fmt(totalRows),
   totalWords: fmt(totalWords),
-  litRows: fmt(lit.works.included),
-  litWords: fmt(lit.works.words),
+  litRows: fmt(litRows),
+  litWords: fmt(litWords),
   trRows: fmt(lit.translations.included),
   trWords: fmt(lit.translations.words),
   authorRows: fmt(authors),
   parlRows: fmt(parlRows),
   parlWords: fmt(parlWords),
   faShare: `${Math.round((100 * (lit.works.wordsByLang.FA ?? 0)) / lit.works.words)}%`,
+  testRows: fmt(testRows),
+  testWords: fmt(testWords),
+  dupes: fmt(dupes),
+  normalized: fmt(normalized),
   excludedWorks: fmt(lit.excluded.works['author not public domain'] ?? 0),
   parlTable: ['| Section | Documents | Words |', '|---|---:|---:|',
     ...Object.entries(parl).map(([k, s]) => `| ${label[k] ?? k} | ${fmt(s.rows)} | ${fmt(s.words)} |`)].join('\n'),
@@ -66,7 +93,7 @@ const vars = {
     ? `Listed on meclis.gov.az but without text in this release: ${pending.join(', ')} (not yet downloaded, or the site serves a broken file).`
     : 'Every document listed on meclis.gov.az when this release was built has its text.',
   donationsConfig: donations.length
-    ? '- config_name: donations\n  data_files:\n  - split: train\n    path: donations/donations.jsonl\n'
+    ? '- config_name: donations\n  data_files:\n  - split: train\n    path: donations/train.jsonl\n  - split: test\n    path: donations/test.jsonl\n'
     : '',
   donationsRow: donations.length
     ? `| \`donations\` | People's own writing, given through [azadbilik.org/bagisla](https://azadbilik.org/bagisla/) | ${fmt(donations.length)} | ${fmt(donWords)} | CC0, given by the writer |\n`
@@ -84,10 +111,11 @@ card = card.replace(/\{\{(\w+)\}\}/g, (_, k) => {
 fs.writeFileSync(path.join(REL, 'README.md'), card);
 
 // Not for upload: kept beside the release for checking
-const upload = ['README.md', 'literature/README.md', 'literature/works.jsonl', 'literature/translations.jsonl',
-  'literature/authors.jsonl', 'parliament/parliament.jsonl', ...(donations.length ? ['donations/donations.jsonl'] : [])];
+const upload = ['README.md', 'literature/README.md', 'literature/train.jsonl', 'literature/test.jsonl', 'literature/translations.jsonl',
+  'literature/authors.jsonl', 'parliament/train.jsonl', 'parliament/test.jsonl', ...(donations.length ? ['donations/train.jsonl', 'donations/test.jsonl'] : [])];
 let bytes = 0;
 for (const f of upload) bytes += fs.statSync(path.join(REL, f)).size;
 console.log(`release ${vars.date}: ${vars.totalRows} documents, ${vars.totalWords} words, ${(bytes / 1e6).toFixed(0)} MB to upload`);
 console.log(`  literature ${vars.litRows} · translations ${vars.trRows} · parliament ${vars.parlRows} · donations ${donations.length}`);
+console.log(`  test ${vars.testRows} rows (${vars.testWords} words) · ${vars.dupes} duplicates dropped · ${vars.normalized} rows normalised`);
 fs.writeFileSync(path.join(REL, 'upload.txt'), upload.join('\n') + '\n');

@@ -1,15 +1,17 @@
 # Azad Bilik · Korpus
 
-An open corpus of Azerbaijani text for language work: training and testing language models, spell-checkers, script converters and search. This repository holds the collectors, the permissions register and the build. The data itself is published on Hugging Face, not here.
+An open corpus of Azerbaijani text for language work: training and testing language models, spell-checkers, script converters and search. This repository holds the collectors, the permissions register and the build. The data itself is published on Hugging Face, not here: [azadbilik/korpus](https://huggingface.co/datasets/azadbilik/korpus) (CC0).
+
+**Releases:** 2026-12-21, the first: 37,455 documents, 25.5M words (literature and parliament). Same day, second: train and test splits (268 held-out documents), 82 duplicates dropped, text normalised; 37,373 documents.
 
 ## Sources
 
 | Part | Source | Rights | State |
 |---|---|---|---|
-| Literature | [kitabxana.az](https://kitabxana.az), through `pnpm parse export-dataset` in [azadbilik/kitabxana](https://github.com/azadbilik/kitabxana) | Public domain (life + 70) | Built: 30,825 works, 9.0M words |
+| Literature | [kitabxana.az](https://kitabxana.az), through `pnpm parse export-dataset` in [azadbilik/kitabxana](https://github.com/azadbilik/kitabxana) | Public domain (life + 70) | Released: 30,842 works, 9.0M words |
 | Permitted works | Living authors and their families, kitabxana.az texts | The open licence each granted, from [`permissions/register.csv`](permissions/register.csv) | Register empty: needs entries |
 | Laws | [e-qanun.az](https://e-qanun.az), the Ministry of Justice's database of legal acts (`collectors/eqanun.mjs`) | Official acts, not protected by copyright | Act details collect from anywhere; full texts only from an Azerbaijani connection |
-| Parliament | [meclis.gov.az](https://meclis.gov.az): laws, resolutions, session transcripts (2005 on), current bills with each reading (`collectors/meclis.mjs`) | Official documents | Built: 6,365 documents, 16.2M words |
+| Parliament | [meclis.gov.az](https://meclis.gov.az): laws, resolutions, session transcripts (2005 on), current bills with each reading (`collectors/meclis.mjs`) | Official documents | Released: 6,365 documents, 16.2M words |
 | News and articles | Outlets that granted an open licence, from the register | As granted | Not started |
 | Donated text | People's own writing, given under CC0 through [azadbilik.org/bagisla](https://azadbilik.org/bagisla/), once an editor accepts it in kitabxana's admin (`collectors/donations.mjs`) | CC0, with consent | Collecting |
 
@@ -45,7 +47,8 @@ Donations need an editor's token: sign in at kitabxana.az/admin and copy `token`
 pnpm parse export-dataset --out ~/WebstormProjects/azadbilik-korpus/data/release/literature \
   --permissions ~/WebstormProjects/azadbilik-korpus/permissions/register.csv   # in kitabxana
 npm run build:parliament    # data/meclis → data/release/parliament/, cleaned
-npm run build:release       # donations in, dataset card written, data/release/upload.txt lists what goes up
+npm run build:release       # normalise, drop duplicates, hold out the test split (build/finish.mjs), write the card;
+                            # data/release/upload.txt lists what goes up
 npm test                    # the cleaning rules
 ```
 
@@ -55,8 +58,10 @@ Upload to the Hugging Face dataset `azadbilik/korpus` (CC0):
 
 ```bash
 hf upload azadbilik/korpus data/release . --repo-type dataset \
-  --include README.md --include 'literature/README.md' --include 'literature/*.jsonl' \
-  --include 'parliament/*.jsonl' --include 'donations/*.jsonl'
+  --include README.md --include 'literature/README.md' --include 'literature/train.jsonl' \
+  --include 'literature/test.jsonl' --include 'literature/translations.jsonl' --include 'literature/authors.jsonl' \
+  --include 'parliament/train.jsonl' --include 'parliament/test.jsonl' --include 'donations/*.jsonl' \
+  --delete 'literature/works.jsonl' --delete 'parliament/parliament.jsonl'
 ```
 
 ## Licence

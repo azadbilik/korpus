@@ -25,7 +25,9 @@ configs:
   default: true
   data_files:
   - split: train
-    path: literature/works.jsonl
+    path: literature/train.jsonl
+  - split: test
+    path: literature/test.jsonl
 - config_name: translations
   data_files:
   - split: train
@@ -37,7 +39,9 @@ configs:
 - config_name: parliament
   data_files:
   - split: train
-    path: parliament/parliament.jsonl
+    path: parliament/train.jsonl
+  - split: test
+    path: parliament/test.jsonl
 {{donationsConfig}}---
 
 # Azad Bilik Korpus: Open Azerbaijani Text
@@ -65,7 +69,13 @@ Each row is one law, resolution or session transcript, or one reading of a bill.
 
 The texts come from the PDFs' text layer (`text-layer`) or from the site's pages (`web-text`). The build joins hard-wrapped lines into paragraphs (one per line), drops page numbers, joins words broken over a line and closes up letter-spaced headings. Figures in tables (vote counts) are dropped: they are in the source PDF. Transcripts are the parliament's own official record of its sessions, published as such; the speeches in them are part of that record.
 
-{{donationsSection}}## Every row says where it came from
+{{donationsSection}}## Splits and quality
+
+`literature`, `parliament` and `donations` each have a `train` and a `test` split. The test split, {{testRows}} documents and {{testWords}} words, holds about 1% of the clean rows (`needs_review: false`, 50 words or more), chosen by a hash of the row's id (for bills, the bill's, so all its readings sit on one side). Use it to measure how well a model knows Azerbaijani (in `literature`, keep `language` = `aze`); it does not change between releases unless its rows do.
+
+The build puts every text in Unicode NFC, replaces the Cyrillic «ә» with the Latin «ə» in Latin-script text ({{normalized}} rows changed), and drops exact duplicates ({{dupes}} rows).
+
+## Every row says where it came from
 
 Each row carries its source, URL, licence, how the text was made (`transcription`) and `needs_review`. `needs_review: true` marks text taken from scans and not yet proofread, or text with characters the source served broken. For a clean test set, keep `needs_review: false`.
 
