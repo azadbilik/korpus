@@ -44,6 +44,14 @@ configs:
   data_files:
   - split: test
     path: benchmark/diacritics.jsonl
+- config_name: benchmark_cloze_hard
+  data_files:
+  - split: test
+    path: benchmark/cloze_hard.jsonl
+- config_name: benchmark_diacritics_hard
+  data_files:
+  - split: test
+    path: benchmark/diacritics_hard.jsonl
 - config_name: parliament
   data_files:
   - split: train
@@ -79,13 +87,15 @@ The texts come from the PDFs' text layer (`text-layer`) or from the site's pages
 
 {{donationsSection}}## Splits and quality
 
-`literature`, `parliament` and `donations` each have a `train` and a `test` split. The test split, {{testRows}} documents and {{testWords}} words, holds about 1% of the clean rows (`needs_review: false`, 50 words or more), chosen by a hash of the row's id (for bills, the bill's, so all its readings sit on one side). Use it to measure how well a model knows Azerbaijani (in `literature`, keep `language` = `aze`); it does not change between releases unless its rows do.
+`literature`, `parliament` and `donations` each have a `train` and a `test` split. The test split, {{testRows}} documents and {{testWords}} words, holds about 1% of the clean rows (`needs_review: false`, 50 words or more) of parliament and donations and 5% of literature's, chosen by a hash of the row's id (for bills, the bill's, so all its readings sit on one side). Use it to measure how well a model knows Azerbaijani (in `literature`, keep `language` = `aze`); it does not change between releases unless its rows do. Literature's share went from 1% to 5% on 2026-12-22, for the hard benchmark; every row that was in test then still is.
 
 The build puts every text in Unicode NFC, replaces the Cyrillic «ә» with the Latin «ə» in Latin-script text ({{normalized}} rows changed), and drops exact duplicates ({{dupes}} rows).
 
 ## Benchmark
 
-Two tasks for measuring how well a model knows Azerbaijani, made from the test split, so no model trained on this corpus has seen them. Azerbaijani in today's Latin spelling; items come from both literature and parliament, at most 60 from one text.
+Two tasks for measuring how well a model knows Azerbaijani, made from the test split, so no model trained on this corpus has seen them, in two sets: the first (2026-12-22, frozen so scores on it stay comparable) and a hard one. Azerbaijani in today's Latin spelling; items come from both literature and parliament.
+
+### First set
 
 | Config | Task | Items | Score |
 |---|---|---:|---|
@@ -98,8 +108,9 @@ Baselines, from `benchmark/score.py`:
 |---|---:|---:|---:|
 | Random option / input left as it is | {{clozeRandom}}% | {{diacUnchangedAmb}}% | {{diacUnchangedMarked}}% |
 | Most common option / most common spelling in the train split | {{clozeFrequency}}% | {{diacDictAmb}}% | {{diacDictMarked}}% |
+| Option that fits best between its two neighbours, by word-pair counts in the train split | {{clozePairs}}% | — | — |
 
-A word list already restores most words; the ambiguous ones need the sentence, which is where a model has to show it understands it.
+A word list already restores most words; the ambiguous ones need the sentence, which is where a model has to show it understands it. The word-pair line shows the first set's cloze is easier than it looks: the words next to the blank often settle it.
 
 One model so far, scored on 2026-12-22:
 
@@ -109,11 +120,32 @@ One model so far, scored on 2026-12-22:
 
 Parliament is close to solved (cloze 99.1%, ambiguous words 99.2%); literature is where the room is (cloze 93.4%, ambiguous words 94.9%, whole sentences 76.8%), mostly because the model turns older spellings into today's («yürəgi» → «ürəyi»). It was run through Claude Code subagents that saw only the items, not through the API with a fixed prompt, so take it as a rough reading.
 
+### Hard set
+
+Made because the first set is close to solved. Two items in three come from literature where the texts allow.
+
+| Config | Task | Items | Score |
+|---|---|---:|---|
+| `benchmark_cloze_hard` | As above, but the three wrong options end in the same four letters as the right one, are within a factor of three of its frequency, and each is seen in the train split right after the word before the blank, so each fits where it stands. Items that word-pair counts on both sides of the blank get right were dropped, and so were items a reviewer found more than one option fitting (`benchmark/review.jsonl` in the GitHub repo). {{hClozeLit}} literature. | {{hClozeItems}} | Accuracy |
+| `benchmark_diacritics_hard` | As above, but only sentences with at least one word whose right spelling is not its most common one (*şəhər* where *səhər* is commoner, *yəni* where *yeni* is), listed in `against_dictionary`: {{hAgainstWords}} of them. No more than eight sentences for one such word. {{hDiacLit}} literature, much of it classical. | {{hDiacItems}} | Accuracy on the {{hAmbiguousWords}} ambiguous words, as above |
+
+| | Cloze | Diacritics: ambiguous words | Diacritics: all words with ə ı ö ü ş ç ğ | Diacritics: whole sentence right |
+|---|---:|---:|---:|---:|
+| Random option / input left as it is | {{hClozeRandom}}% | {{hDiacUnchangedAmb}}% | {{hDiacUnchangedMarked}}% | 0% |
+| Most common option / most common spelling in the train split | {{hClozeFrequency}}% | {{hDiacDictAmb}}% | {{hDiacDictMarked}}% | {{hDiacDictSentences}}% |
+| Claude Opus 5.5, 2026-12-22 | 95.1% | 90.7% | 97.5% | 71.4% |
+
+The word-pair baseline scores 0% on the hard cloze by construction, so it is not listed. Claude was run as on the first set, through subagents, and the same model reviewed the cloze items for more than one fitting option; a native speaker's review would be better, and corrections are welcome. The hard cloze is only a little harder for it (95.1% against 97.2%); the hard diacritics is where it slips, above all in classical literature (70.1% of literature sentences restored whole).
+
+### Scoring
+
 To score a model, write one JSON line per item with its `id` and, for cloze, `answer` (the option's index, 0–3), or for diacritics, `output` (the restored sentence), then run:
 
 ```bash
 python benchmark/score.py cloze benchmark/cloze.jsonl predictions.jsonl
 python benchmark/score.py diacritics benchmark/diacritics.jsonl predictions.jsonl
+python benchmark/score.py cloze benchmark/cloze_hard.jsonl predictions.jsonl
+python benchmark/score.py diacritics benchmark/diacritics_hard.jsonl predictions.jsonl
 ```
 
 Scores come overall and per part (literature, parliament). The script has no dependencies. Do not train on the test split if you report these scores.

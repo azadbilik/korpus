@@ -4,8 +4,10 @@
  * - text in Unicode NFC, and the Cyrillic «ә/Ә» put right as Latin «ə/Ə» in Latin-script text
  *   (the two look the same, so they slip into typed text; to a model they are different letters);
  * - exact duplicates dropped (same text after collapsing white space and case), first one kept;
- * - a held-out `test` split of about 1%, from clean rows only, chosen by a hash of the row's group
- *   (the work itself, or the bill for its readings), so no group sits on both sides.
+ * - a held-out `test` split, from clean rows only, chosen by a hash of the row's group (the work
+ *   itself, or the bill for its readings), so no group sits on both sides: about 1% of each part,
+ *   5% of literature (since 2026-12-22, for the harder benchmark). A row in test at 1% stays in test
+ *   at 5%: the same hash, a higher cut.
  *
  * Tried and left out: a share of words missing from a word list of the clean rows, as a scan
  * quality score. It measured archaic vocabulary, not OCR damage: Azerbaijani's suffixes make most
@@ -14,6 +16,7 @@
 import { createHash } from 'node:crypto';
 
 export const TEST_PERCENT = 1;
+export const TEST_PERCENT_BY_PART = { literature: 5 };
 const MIN_TEST_WORDS = 50;
 
 const hash = (s) => createHash('sha1').update(s).digest();
@@ -25,10 +28,10 @@ export function normalizeText(text, script) {
   return t;
 }
 
-/** Rows whose group hashes into the lowest TEST_PERCENT go to test, if they are clean and long enough */
-export function isTest(row, group) {
+/** Rows whose group hashes into the lowest `percent` go to test, if they are clean and long enough */
+export function isTest(row, group, percent = TEST_PERCENT) {
   if (row.needs_review !== false || (row.words ?? 0) < MIN_TEST_WORDS) return false;
-  return hash(`test:${group}`).readUInt16BE(0) % 100 < TEST_PERCENT;
+  return hash(`test:${group}`).readUInt16BE(0) % 100 < percent;
 }
 
 /**
@@ -38,6 +41,7 @@ export function isTest(row, group) {
 export function finish(parts) {
   const seen = new Set();
   return parts.map((p) => {
+    const percent = TEST_PERCENT_BY_PART[p.name] ?? TEST_PERCENT;
     const stats = { rows: 0, normalized: 0, duplicates: 0, train: 0, test: 0 };
     const train = [];
     const test = [];
@@ -52,7 +56,7 @@ export function finish(parts) {
         continue;
       }
       seen.add(key);
-      (isTest(r, p.group(r)) ? test : train).push(r);
+      (isTest(r, p.group(r), percent) ? test : train).push(r);
     }
     stats.train = train.length;
     stats.test = test.length;

@@ -33,3 +33,18 @@ test('rows that need review, or are short, never go to test', () => {
   for (let i = 0; i < 10000; i++) if (isTest({ needs_review: false, words: 60, text: long }, `g${i}`)) n++;
   assert.ok(n > 50 && n < 160, `${n} of 10000`);
 });
+
+test('a row in test at 1% stays in test at 5%', () => {
+  const r = { needs_review: false, words: 60 };
+  let at1 = 0;
+  let at5 = 0;
+  for (let i = 0; i < 10000; i++) {
+    const in1 = isTest(r, `g${i}`, 1);
+    const in5 = isTest(r, `g${i}`, 5);
+    if (in1) assert.ok(in5, `g${i}`);
+    at1 += in1;
+    at5 += in5;
+  }
+  assert.ok(at5 > 400 && at5 < 600, `${at5} of 10000`);
+  assert.ok(at1 < at5);
+});

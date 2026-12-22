@@ -52,7 +52,7 @@ npm run build:release       # normalise, drop duplicates, hold out the test spli
 npm test                    # the cleaning rules
 ```
 
-The benchmark (`build/benchmark.mjs`) is made from the test split: 635 fill-in-the-word items (four options sharing a suffix and a frequency) and 626 diacritics items (text typed without ə ı ö ü ş ç ğ, scored on words with more than one real spelling). `benchmark/score.py` scores predictions; `build/baselines.mjs` gives the floor (cloze 25%, diacritics 82.6% on ambiguous words with a word list).
+The benchmark is made from the test split in two sets. The first (635 fill-in-the-word items, 626 diacritics items) is frozen as published on 2026-12-22: the build needs its two files in `data/release/benchmark/` and no longer makes them (its generator is at commit 18e15c3). `build/benchmark.mjs` makes the hard set: 778 fill-in-the-word items whose wrong options share four letters with the answer and fit after the word before the blank, with items word-pair counts get right dropped; and 304 diacritics items, each with a word whose right spelling is not its most common one. Two in three come from literature, which is why its test split is 5% (`build/finish.mjs`). Cloze items that a reviewer found more than one option fitting are listed in `benchmark/review.jsonl` and left out; add to it to drop more. `benchmark/score.py` scores predictions; `build/baselines.mjs` gives the floor. Claude Opus 5.5 scores 97% on the first set; on the hard set, 95.1% cloze and 71.4% of diacritics sentences whole.
 
 The parliament build joins hard-wrapped lines into paragraphs, drops page numbers and table figures, joins words broken over a line and closes up letter-spaced headings (`build/clean.mjs`). The card is `build/card.md`; every number in it comes from the data.
 
@@ -63,7 +63,8 @@ hf upload azadbilik/korpus data/release . --repo-type dataset \
   --include README.md --include 'literature/README.md' --include 'literature/train.jsonl' \
   --include 'literature/test.jsonl' --include 'literature/translations.jsonl' --include 'literature/authors.jsonl' \
   --include 'parliament/train.jsonl' --include 'parliament/test.jsonl' --include 'donations/*.jsonl' \
-  --include 'benchmark/cloze.jsonl' --include 'benchmark/diacritics.jsonl' --include 'benchmark/score.py' \
+  --include 'benchmark/cloze.jsonl' --include 'benchmark/diacritics.jsonl' --include 'benchmark/cloze_hard.jsonl' \
+  --include 'benchmark/diacritics_hard.jsonl' --include 'benchmark/score.py' \
   --delete 'literature/works.jsonl' --delete 'parliament/parliament.jsonl'
 ```
 
