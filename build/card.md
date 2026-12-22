@@ -144,7 +144,20 @@ Scored on 2026-12-22. Diacritics columns: ambiguous words / whole sentences righ
 
 - **Claude** was run through Claude Code subagents that saw only the items, not through the API with a fixed prompt, so take it as a rough reading. The same model flagged the hard cloze items where more than one option fits; a native speaker then checked the flags and put back the items where only the original fits. Parliament is close to solved for it; literature is where it slips, mostly by turning older spellings into today's («yürəgi» → «ürəyi»).
 - **The open models** ran locally (ollama, `benchmark/run-ollama.mjs` in the GitHub repo): one chat request per item, temperature 0, the answer held to JSON, thinking off. All of them restore diacritics worse than a word list: they change other letters, rewrite words and slip into Cyrillic. Scoring only the spelling they pick for each word (`constrained_ambiguous_word_accuracy` in `score.py`) lifts them by 1 to 10 points and leaves the order the same.
-- **The restorer** is a small character-level transformer trained in under an hour on a laptop, on this dataset's train split with the letters stripped (`tools/restorer/` in the GitHub repo). It can only add marks to e i o u s c g, so it never changes anything else. On the first set it beats every open model and the word list, with parliament nearly solved (98.4% of ambiguous words) and literature behind (88.0%). On the hard set, whose words are chosen so the commoner spelling is wrong, it leans to the commoner spelling.
+- **The restorer** is a small character-level transformer trained in about an hour and a half on a laptop, on this dataset's train split with the letters stripped (`tools/restorer/` in the GitHub repo). It can only add marks to e i o u s c g, so it never changes anything else. On the first set it beats every open model and the word list, with parliament nearly solved (98.4% of ambiguous words) and literature behind (88.0%). On the hard set, whose words are chosen so the commoner spelling is wrong, it leans to the commoner spelling.
+
+#### Cloze by likelihood
+
+Asking a model in chat measures its chat skills as well as its Azerbaijani. Scoring by likelihood takes the chat out: each option is put into the blank, the model gives the probability of the whole sentence, and the most likely sentence is its answer (`benchmark/cloze-likelihood.py` in the GitHub repo, MLX, 4-bit weights from mlx-community). Base models where one exists; Qwen3-14B only as the chat model.
+
+| Model | Cloze: likelihood / chat | Cloze (hard): likelihood / chat |
+|---|---:|---:|
+| Gemma 3 27B (base) | 90.7% / 74.6% | 83.5% / 68.8% |
+| Gemma 3 12B (base) | 91.0% / 67.2% | 81.8% / 65.0% |
+| Llama 3.1 8B (base) | 81.3% / 56.7% | 70.6% / 54.5% |
+| Qwen3-14B (chat model) | 75.7% / 71.0% | 62.9% / 68.1% |
+
+The base models know far more Azerbaijani than their chat answers show: 16 to 25 points more. The gap to Claude narrows but stays, widest on the hard set and in literature. The chat-tuned Qwen3 gains little, and on the hard set loses.
 
 ### Scoring
 
