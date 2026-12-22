@@ -87,7 +87,7 @@ echo "Seher seherinde" | python3 tools/restorer/restore.py
 python3 tools/restorer/restore.py --bench data/release/benchmark/diacritics.jsonl > predictions.jsonl
 ```
 
-The 3.2M-parameter model from 2026-12-22 restores 93.4% of the ambiguous words on the first diacritics set (Claude Opus 5.5 97.1%, the best open model tried 69.8%, a word list 83.1%).
+The 3.2M-parameter model from 2026-12-22 is on Hugging Face as [azadbilik/diacritics-restorer](https://huggingface.co/azadbilik/diacritics-restorer), ready to download and run. It restores 93.4% of the ambiguous words on the first diacritics set (Claude Opus 5.5 97.1%, the best open model tried 69.8%, a word list 83.1%).
 
 ## Licence
 
