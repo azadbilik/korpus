@@ -101,6 +101,14 @@ Baselines, from `benchmark/score.py`:
 
 A word list already restores most words; the ambiguous ones need the sentence, which is where a model has to show it understands it.
 
+One model so far, scored on 2026-12-22:
+
+| Model | Cloze | Diacritics: ambiguous words | Diacritics: all words with ə ı ö ü ş ç ğ | Diacritics: whole sentence right |
+|---|---:|---:|---:|---:|
+| Claude Opus 5.5 | 97.2% | 97.1% | 99.3% | 91.9% |
+
+Parliament is close to solved (cloze 99.1%, ambiguous words 99.2%); literature is where the room is (cloze 93.4%, ambiguous words 94.9%, whole sentences 76.8%), mostly because the model turns older spellings into today's («yürəgi» → «ürəyi»). It was run through Claude Code subagents that saw only the items, not through the API with a fixed prompt, so take it as a rough reading.
+
 To score a model, write one JSON line per item with its `id` and, for cloze, `answer` (the option's index, 0–3), or for diacritics, `output` (the restored sentence), then run:
 
 ```bash
