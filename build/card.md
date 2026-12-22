@@ -58,7 +58,7 @@ configs:
     path: parliament/train.jsonl
   - split: test
     path: parliament/test.jsonl
-{{donationsConfig}}---
+{{lawsConfig}}{{donationsConfig}}---
 
 # Azad Bilik Korpus: Open Azerbaijani Text
 
@@ -74,7 +74,7 @@ Azerbaijani has little clean, openly licensed text, and language tools handle it
 | `translations` | Translations of those works, aligned to their originals | {{trRows}} | {{trWords}} | Public domain (translator too) |
 | `authors` | The library's authors: names in three languages, dates, rights status | {{authorRows}} | — | Facts |
 | `parliament` | [Milli Məclis](https://meclis.gov.az): laws, resolutions, session transcripts from 2005, bills with each reading | {{parlRows}} | {{parlWords}} | Official texts, not protected by copyright (Azerbaijani Law on Copyright and Related Rights, art. 7) |
-{{donationsRow}}
+{{lawsRow}}{{donationsRow}}
 Persian makes up {{faShare}} of the literature words: classical poets of Azerbaijan who wrote in it, Saib Təbrizi, Nizami Gəncəvi and Xaqani Şirvani among them. For Azerbaijani only, keep `language` = `aze`. Details of the literature part, its fields and how its texts were made are in [literature/README.md](literature/README.md).
 
 ## Parliament
@@ -85,9 +85,9 @@ Each row is one law, resolution or session transcript, or one reading of a bill.
 
 The texts come from the PDFs' text layer (`text-layer`) or from the site's pages (`web-text`). The build joins hard-wrapped lines into paragraphs (one per line), drops page numbers, joins words broken over a line and closes up letter-spaced headings. Figures in tables (vote counts) are dropped: they are in the source PDF. Transcripts are the parliament's own official record of its sessions, published as such; the speeches in them are part of that record.
 
-{{donationsSection}}## Splits and quality
+{{lawsSection}}{{donationsSection}}## Splits and quality
 
-`literature`, `parliament` and `donations` each have a `train` and a `test` split. The test split, {{testRows}} documents and {{testWords}} words, holds about 1% of the clean rows (`needs_review: false`, 50 words or more) of parliament and donations and 5% of literature's, chosen by a hash of the row's id (for bills, the bill's, so all its readings sit on one side). Use it to measure how well a model knows Azerbaijani (in `literature`, keep `language` = `aze`); it does not change between releases unless its rows do. Literature's share went from 1% to 5% on 2026-12-22, for the hard benchmark; every row that was in test then still is.
+`literature`, `parliament`, `laws` and `donations` each have a `train` and a `test` split. The test split, {{testRows}} documents and {{testWords}} words, holds about 1% of the clean rows (`needs_review: false`, 50 words or more) of parliament, laws and donations and 5% of literature's, chosen by a hash of the row's id (for bills, the bill's, so all its readings sit on one side). Use it to measure how well a model knows Azerbaijani (in `literature`, keep `language` = `aze`); it does not change between releases unless its rows do. Literature's share went from 1% to 5% on 2026-12-22, for the hard benchmark; every row that was in test then still is.
 
 The build puts every text in Unicode NFC, replaces the Cyrillic «ә» with the Latin «ə» in Latin-script text ({{normalized}} rows changed), and drops exact duplicates ({{dupes}} rows).
 
@@ -112,14 +112,6 @@ Baselines, from `benchmark/score.py`:
 
 A word list already restores most words; the ambiguous ones need the sentence, which is where a model has to show it understands it. The word-pair line shows the first set's cloze is easier than it looks: the words next to the blank often settle it.
 
-One model so far, scored on 2026-12-22:
-
-| Model | Cloze | Diacritics: ambiguous words | Diacritics: all words with ə ı ö ü ş ç ğ | Diacritics: whole sentence right |
-|---|---:|---:|---:|---:|
-| Claude Opus 5.5 | 97.2% | 97.1% | 99.3% | 91.9% |
-
-Parliament is close to solved (cloze 99.1%, ambiguous words 99.2%); literature is where the room is (cloze 93.4%, ambiguous words 94.9%, whole sentences 76.8%), mostly because the model turns older spellings into today's («yürəgi» → «ürəyi»). It was run through Claude Code subagents that saw only the items, not through the API with a fixed prompt, so take it as a rough reading.
-
 ### Hard set
 
 Made because the first set is close to solved. Two items in three come from literature where the texts allow.
@@ -133,9 +125,26 @@ Made because the first set is close to solved. Two items in three come from lite
 |---|---:|---:|---:|---:|
 | Random option / input left as it is | {{hClozeRandom}}% | {{hDiacUnchangedAmb}}% | {{hDiacUnchangedMarked}}% | 0% |
 | Most common option / most common spelling in the train split | {{hClozeFrequency}}% | {{hDiacDictAmb}}% | {{hDiacDictMarked}}% | {{hDiacDictSentences}}% |
-| Claude Opus 5.5, 2026-12-22 | 95.1% | 90.7% | 97.5% | 71.4% |
 
-The word-pair baseline scores 0% on the hard cloze by construction, so it is not listed. Claude was run as on the first set, through subagents, and the same model reviewed the cloze items for more than one fitting option; a native speaker's review would be better, and corrections are welcome. The hard cloze is only a little harder for it (95.1% against 97.2%); the hard diacritics is where it slips, above all in classical literature (70.1% of literature sentences restored whole).
+The word-pair baseline scores 0% on the hard cloze by construction, so it is not listed.
+
+### Models
+
+Scored on 2026-12-22. Diacritics columns: ambiguous words / whole sentences right.
+
+| Model | Cloze | Diacritics | Cloze (hard) | Diacritics (hard) |
+|---|---:|---:|---:|---:|
+| Claude Opus 5.5 | 97.2% | 97.1% / 91.9% | 94.9% | 90.7% / 71.4% |
+| Azad Bilik diacritics restorer (3.2M parameters, trained on this train split) | — | 93.4% / 86.7% | — | 58.8% / 25.3% |
+| gemma3:27b | 74.6% | 69.8% / 25.1% | 68.8% | 48.4% / 3.9% |
+| qwen3:14b | 71.0% | 64.0% / 3.4% | 68.1% | 37.4% / 1.6% |
+| gemma3:12b | 67.2% | 62.0% / 13.6% | 65.0% | 41.9% / 1.6% |
+| llama3.1:8b | 56.7% | 54.1% / 2.1% | 54.5% | 29.1% / 1.6% |
+| Word list (most common spelling) | — | 83.1% / — | — | 33.9% / 0% |
+
+- **Claude** was run through Claude Code subagents that saw only the items, not through the API with a fixed prompt, so take it as a rough reading. The same model flagged the hard cloze items where more than one option fits; a native speaker then checked the flags and put back the items where only the original fits. Parliament is close to solved for it; literature is where it slips, mostly by turning older spellings into today's («yürəgi» → «ürəyi»).
+- **The open models** ran locally (ollama, `benchmark/run-ollama.mjs` in the GitHub repo): one chat request per item, temperature 0, the answer held to JSON, thinking off. All of them restore diacritics worse than a word list: they change other letters, rewrite words and slip into Cyrillic. Scoring only the spelling they pick for each word (`constrained_ambiguous_word_accuracy` in `score.py`) lifts them by 1 to 10 points and leaves the order the same.
+- **The restorer** is a small character-level transformer trained in under an hour on a laptop, on this dataset's train split with the letters stripped (`tools/restorer/` in the GitHub repo). It can only add marks to e i o u s c g, so it never changes anything else. On the first set it beats every open model and the word list, with parliament nearly solved (98.4% of ambiguous words) and literature behind (88.0%). On the hard set, whose words are chosen so the commoner spelling is wrong, it leans to the commoner spelling.
 
 ### Scoring
 
@@ -160,7 +169,6 @@ Each row carries its source, URL, licence, how the text was made (`transcription
 - Literature by authors still under copyright is left out ({{excludedWorks}} works on kitabxana.az), and so are folk literature and translations whose translator's dates are not checked.
 - Session transcripts start in December 2005, and the site keeps only the current bills.
 - {{pendingNote}}
-- Laws as amended, from e-qanun.az (the Ministry of Justice's database of legal acts), are not in yet: the texts are reachable only from Azerbaijan.
 
 ## Licence
 

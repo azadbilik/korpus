@@ -9,6 +9,8 @@
  *   node collectors/eqanun.mjs acts [--from N] [--to N]   details of every act → data/eqanun/acts.jsonl
  *   node collectors/eqanun.mjs texts                       full texts → data/eqanun/texts/<id>.html
  *
+ * Texts already there as <id>.html.gz (gzipped, as copied from an earlier download) count as done.
+ *
  * Both are resumable: ids already written are skipped. One request a second.
  *
  * The full texts (e-qanun.az/frameworks/…) are served only to connections from Azerbaijan; from
@@ -108,7 +110,7 @@ async function texts() {
     if (!line) continue;
     const act = JSON.parse(line);
     const target = path.join(dir, `${act.id}.html`);
-    if (!act.text_url || fs.existsSync(target)) continue;
+    if (!act.text_url || fs.existsSync(target) || fs.existsSync(`${target}.gz`)) continue;
     const res = await get(act.text_url);
     await sleep(DELAY_MS);
     if (res.status === 403) {

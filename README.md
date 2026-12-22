@@ -2,7 +2,7 @@
 
 An open corpus of Azerbaijani text for language work: training and testing language models, spell-checkers, script converters and search. This repository holds the collectors, the permissions register and the build. The data itself is published on Hugging Face, not here: [azadbilik/korpus](https://huggingface.co/datasets/azadbilik/korpus) (CC0).
 
-**Releases:** 2026-12-21, the first: 37,455 documents, 25.5M words (literature and parliament). Same day, second: train and test splits (268 held-out documents), 82 duplicates dropped, text normalised; 37,373 documents.
+**Releases:** 2026-12-21, the first: 37,455 documents, 25.5M words (literature and parliament). Same day, second: train and test splits (268 held-out documents), 82 duplicates dropped, text normalised; 37,373 documents. 2026-12-22, third: literature test split 5% and a hard benchmark set. Same day, fourth: laws from e-qanun.az (57,522 acts, 68.4M words); 94,895 documents, 93.9M words.
 
 ## Sources
 
@@ -10,7 +10,7 @@ An open corpus of Azerbaijani text for language work: training and testing langu
 |---|---|---|---|
 | Literature | [kitabxana.az](https://kitabxana.az), through `pnpm parse export-dataset` in [azadbilik/kitabxana](https://github.com/azadbilik/kitabxana) | Public domain (life + 70) | Released: 30,842 works, 9.0M words |
 | Permitted works | Living authors and their families, kitabxana.az texts | The open licence each granted, from [`permissions/register.csv`](permissions/register.csv) | Register empty: needs entries |
-| Laws | [e-qanun.az](https://e-qanun.az), the Ministry of Justice's database of legal acts (`collectors/eqanun.mjs`) | Official acts, not protected by copyright | Act details collect from anywhere; full texts only from an Azerbaijani connection |
+| Laws | [e-qanun.az](https://e-qanun.az), the Ministry of Justice's database of legal acts (`collectors/eqanun.mjs`) | Official acts, not protected by copyright | 57,530 acts with text, 68.4M words (built by `build/laws.mjs`; pardons and award decrees left out). Full texts load only from an Azerbaijani connection |
 | Parliament | [meclis.gov.az](https://meclis.gov.az): laws, resolutions, session transcripts (2005 on), current bills with each reading (`collectors/meclis.mjs`) | Official documents | Released: 6,365 documents, 16.2M words |
 | News and articles | Outlets that granted an open licence, from the register | As granted | Not started |
 | Donated text | People's own writing, given under CC0 through [azadbilik.org/bagisla](https://azadbilik.org/bagisla/), once an editor accepts it in kitabxana's admin (`collectors/donations.mjs`) | CC0, with consent | Collecting |
@@ -47,12 +47,13 @@ Donations need an editor's token: sign in at kitabxana.az/admin and copy `token`
 pnpm parse export-dataset --out ~/WebstormProjects/azadbilik-korpus/data/release/literature \
   --permissions ~/WebstormProjects/azadbilik-korpus/permissions/register.csv   # in kitabxana
 npm run build:parliament    # data/meclis → data/release/parliament/, cleaned
+node build/laws.mjs         # data/eqanun → data/release/laws/laws.jsonl, Word HTML to plain text
 npm run build:release       # normalise, drop duplicates, hold out the test split (build/finish.mjs), write the card;
                             # also the benchmark and its baselines; data/release/upload.txt lists what goes up
 npm test                    # the cleaning rules
 ```
 
-The benchmark is made from the test split in two sets. The first (635 fill-in-the-word items, 626 diacritics items) is frozen as published on 2026-12-22: the build needs its two files in `data/release/benchmark/` and no longer makes them (its generator is at commit 18e15c3). `build/benchmark.mjs` makes the hard set: 778 fill-in-the-word items whose wrong options share four letters with the answer and fit after the word before the blank, with items word-pair counts get right dropped; and 304 diacritics items, each with a word whose right spelling is not its most common one. Two in three come from literature, which is why its test split is 5% (`build/finish.mjs`). Cloze items that a reviewer found more than one option fitting are listed in `benchmark/review.jsonl` and left out; add to it to drop more. `benchmark/score.py` scores predictions; `build/baselines.mjs` gives the floor. Claude Opus 5.5 scores 97% on the first set; on the hard set, 95.1% cloze and 71.4% of diacritics sentences whole.
+The benchmark is made from the test split in two sets. The first (635 fill-in-the-word items, 626 diacritics items) is frozen as published on 2026-12-22: the build needs its two files in `data/release/benchmark/` and no longer makes them (its generator is at commit 18e15c3). `build/benchmark.mjs` makes the hard set: 781 fill-in-the-word items whose wrong options share four letters with the answer and fit after the word before the blank, with items word-pair counts get right dropped; and 304 diacritics items, each with a word whose right spelling is not its most common one. Two in three come from literature, which is why its test split is 5% (`build/finish.mjs`). Cloze items with more than one fitting option (flagged by Claude Opus 5.5, checked by a native speaker) are listed in `benchmark/review.jsonl` and left out; add to it to drop more. `benchmark/score.py` scores predictions; `build/baselines.mjs` gives the floor. Claude Opus 5.5 scores 97% on the first set; on the hard set, 94.9% cloze and 71.4% of diacritics sentences whole.
 
 The parliament build joins hard-wrapped lines into paragraphs, drops page numbers and table figures, joins words broken over a line and closes up letter-spaced headings (`build/clean.mjs`). The card is `build/card.md`; every number in it comes from the data.
 
@@ -62,11 +63,29 @@ Upload to the Hugging Face dataset `azadbilik/korpus` (CC0):
 hf upload azadbilik/korpus data/release . --repo-type dataset \
   --include README.md --include 'literature/README.md' --include 'literature/train.jsonl' \
   --include 'literature/test.jsonl' --include 'literature/translations.jsonl' --include 'literature/authors.jsonl' \
-  --include 'parliament/train.jsonl' --include 'parliament/test.jsonl' --include 'donations/*.jsonl' \
+  --include 'parliament/train.jsonl' --include 'parliament/test.jsonl' --include 'laws/train.jsonl' \
+  --include 'laws/test.jsonl' --include 'donations/*.jsonl' \
   --include 'benchmark/cloze.jsonl' --include 'benchmark/diacritics.jsonl' --include 'benchmark/cloze_hard.jsonl' \
   --include 'benchmark/diacritics_hard.jsonl' --include 'benchmark/score.py' \
-  --delete 'literature/works.jsonl' --delete 'parliament/parliament.jsonl'
+  --delete 'literature/works.jsonl' --delete 'parliament/parliament.jsonl' --delete 'laws/laws.jsonl'
 ```
+
+## Scoring models
+
+`benchmark/run-ollama.mjs --model <name>` runs a local model (ollama) on all four benchmark files: one chat request per item, temperature 0, answers held to JSON. Predictions and scores go to `data/release/benchmark/runs/<model>/`. `benchmark/score.py` also gives `constrained_` diacritics scores, which count only the spelling a model picks for each input word.
+
+## Diacritics restorer
+
+`tools/restorer/` trains a small character-level transformer (MLX, Apple silicon) that puts ə ı ö ü ş ç ğ back into text typed without them. It can only add marks to e i o u s c g, so nothing else in the text changes.
+
+```bash
+python3 tools/restorer/prepare.py       # train split → data/restorer/{train,valid}.txt
+python3 tools/restorer/train.py         # → data/restorer/model/ (about 50 minutes on an M4 Pro)
+echo "Seher seherinde" | python3 tools/restorer/restore.py
+python3 tools/restorer/restore.py --bench data/release/benchmark/diacritics.jsonl > predictions.jsonl
+```
+
+The 3.2M-parameter model from 2026-12-22 restores 93.4% of the ambiguous words on the first diacritics set (Claude Opus 5.5 97.1%, the best open model tried 69.8%, a word list 83.1%).
 
 ## Licence
 

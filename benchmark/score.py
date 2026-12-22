@@ -13,13 +13,20 @@ diacritics  word accuracy over the ambiguous words: those whose stripped form ha
             real spelling («seher»: səhər or şəhər), listed in each item's `ambiguous_words`.
             A word list gets the others right; these need the sentence. Also over every word
             with an Azerbaijani letter (ə ı ö ü ş ç ğ), over all words, and whole sentences.
+            The `constrained_` scores first hold the output to the task: each output word is
+            matched to an input word (difflib, on the words with the letters stripped) and kept
+            only if stripping it gives back that input word; anything else falls back to the
+            input word as typed. That measures which spelling a model picks, not whether it
+            changed other letters, dropped words or wandered into Cyrillic.
 """
+import difflib
 import json
 import re
 import sys
 from collections import defaultdict
 
 AZ = set("əıöüşçğƏİÖÜŞÇĞ")
+STRIP = str.maketrans("əıöüşçğƏİÖÜŞÇĞ", "eiouscgEIOUSCG")
 
 
 def read(path):
@@ -44,22 +51,40 @@ def score_cloze(items, preds):
     return {k: {"accuracy": round(100 * c / n, 1), "items": n} for k, (c, n) in by.items()}
 
 
+def constrain(inp, out):
+    """The output held to the task: per input word, the output's word if it strips back to it"""
+    iw, ow = words(inp), words(out)
+    sm = difflib.SequenceMatcher(None, iw, [w.translate(STRIP) for w in ow], autojunk=False)
+    res = list(iw)
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            res[i1:i2] = ow[j1:j2]
+        elif tag == "replace" and i2 - i1 == j2 - j1:
+            for k in range(i2 - i1):
+                if ow[j1 + k].translate(STRIP) == iw[i1 + k]:
+                    res[i1 + k] = ow[j1 + k]
+    return " ".join(res)
+
+
 def score_diacritics(items, preds):
     by = defaultdict(lambda: defaultdict(int))
     for it in items:
         out = preds.get(it["id"], {}).get("output") or ""
         tw, ow = words(it["target"]), words(out)
         iw = words(it["input"])
+        cw = words(constrain(it["input"], out))
         for k in ("all", it["part"]):
             s = by[k]
             s["sentences"] += 1
             s["sentences_right"] += out.strip() == it["target"].strip()
+            s["c_sentences_right"] += cw == tw
             amb = set(it.get("ambiguous_words", []))
             for i, t in enumerate(tw):
                 o = ow[i] if i < len(ow) else None
                 if i in amb:
                     s["ambiguous"] += 1
                     s["ambiguous_right"] += o == t
+                    s["c_ambiguous_right"] += (cw[i] if i < len(cw) else None) == t
                 s["words"] += 1
                 s["words_right"] += o == t
                 if AZ & set(t) or (i < len(iw) and iw[i] != t):
@@ -73,6 +98,8 @@ def score_diacritics(items, preds):
             "marked_word_accuracy": pct(s["marked_right"], s["marked"]),
             "word_accuracy": pct(s["words_right"], s["words"]),
             "sentence_accuracy": pct(s["sentences_right"], s["sentences"]),
+            "constrained_ambiguous_word_accuracy": pct(s["c_ambiguous_right"], s["ambiguous"]),
+            "constrained_sentence_accuracy": pct(s["c_sentences_right"], s["sentences"]),
             "items": s["sentences"],
         }
         for k, s in by.items()

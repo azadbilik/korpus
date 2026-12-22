@@ -4,6 +4,7 @@
  *
  *   literature/   kitabxana's export: `pnpm parse export-dataset --out <korpus>/data/release/literature`
  *   parliament/   node build/parliament.mjs
+ *   laws/         node build/laws.mjs (from data/eqanun), when there are any
  *   donations/    from data/donations (npm run donations), when there are any
  *
  * finish.mjs then normalises, drops duplicates and holds out a test split:
@@ -20,8 +21,23 @@ const DATA = path.resolve(import.meta.dirname, '../data');
 const REL = path.join(DATA, 'release');
 const fmt = (n) => n.toLocaleString('en-US');
 
+/** JSON lines, read line by line from the bytes: the laws file is too big for one string */
 function readJsonl(file) {
-  return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const buf = fs.readFileSync(file);
+  const rows = [];
+  for (let start = 0; start < buf.length;) {
+    let end = buf.indexOf(10, start);
+    if (end < 0) end = buf.length;
+    if (end > start) rows.push(JSON.parse(buf.toString('utf8', start, end)));
+    start = end + 1;
+  }
+  return rows;
+}
+/** Rows as JSON lines, written a row at a time */
+function writeJsonl(file, rows) {
+  const fd = fs.openSync(file, 'w');
+  for (const r of rows) fs.writeSync(fd, JSON.stringify(r) + '\n');
+  fs.closeSync(fd);
 }
 function need(file, how) {
   if (!fs.existsSync(file)) throw new Error(`${path.relative(DATA, file)} is missing: ${how}`);
@@ -34,6 +50,10 @@ const lit = JSON.parse(fs.readFileSync(path.join(REL, 'literature/stats.json'), 
 const parl = JSON.parse(fs.readFileSync(path.join(REL, 'parliament/parliament.stats.json'), 'utf8'));
 const authors = readJsonl(path.join(REL, 'literature/authors.jsonl')).length;
 
+// Laws: e-qanun.az acts, built by build/laws.mjs; left out while there are none
+const lawSrc = path.join(REL, 'laws/laws.jsonl');
+const lawRows = fs.existsSync(lawSrc) ? readJsonl(lawSrc) : [];
+
 // Donations: only accepted ones ever reach data/donations; an empty file means none yet
 const donSrc = path.join(DATA, 'donations/donations.jsonl');
 const donationRows = fs.existsSync(donSrc) ? readJsonl(donSrc) : [];
@@ -41,6 +61,7 @@ const donationRows = fs.existsSync(donSrc) ? readJsonl(donSrc) : [];
 const finished = finish([
   { name: 'literature', rows: readJsonl(path.join(REL, 'literature/works.jsonl')), script: (r) => r.script, group: (r) => r.id },
   { name: 'parliament', rows: readJsonl(path.join(REL, 'parliament/parliament.jsonl')), script: () => 'Latn', group: (r) => r.id.replace(/-r\d+$/, '') },
+  { name: 'laws', rows: lawRows, script: () => 'Latn', group: (r) => r.id },
   { name: 'donations', rows: donationRows, script: (r) => r.script, group: (r) => r.id },
 ]);
 const part = Object.fromEntries(finished.map((f) => [f.name, f]));
@@ -49,11 +70,39 @@ for (const f of finished) {
   if (!f.train.length && !f.test.length) continue;
   fs.mkdirSync(path.join(REL, f.name), { recursive: true });
   for (const split of ['train', 'test']) {
-    fs.writeFileSync(path.join(REL, f.name, `${split}.jsonl`), f[split].map((r) => JSON.stringify(r)).join('\n') + (f[split].length ? '\n' : ''));
+    writeJsonl(path.join(REL, f.name, `${split}.jsonl`), f[split]);
   }
 }
 const kept = (f) => [...f.train, ...f.test];
+const lawStatsFile = path.join(REL, 'laws/laws.stats.json');
+const lawStats = fs.existsSync(lawStatsFile) ? JSON.parse(fs.readFileSync(lawStatsFile, 'utf8')) : {};
+/** The laws part by kind of act, the larger kinds first */
+const lawTable = (rows) => {
+  const by = new Map();
+  for (const r of rows) {
+    const k = r.type ?? 'other';
+    const e = by.get(k) ?? { rows: 0, words: 0 };
+    e.rows++;
+    e.words += r.words ?? 0;
+    by.set(k, e);
+  }
+  const top = [...by].sort((a, b) => b[1].rows - a[1].rows);
+  const head = top.slice(0, 10);
+  const rest = top.slice(10).reduce((s, [, e]) => ({ rows: s.rows + e.rows, words: s.words + e.words }), { rows: 0, words: 0 });
+  const names = [[/PREZİDENTİNİN SƏRƏNCAM/, 'Presidential orders (sərəncamlar)'], [/PREZİDENTİNİN FƏRMAN/, 'Presidential decrees (fərmanlar)'],
+    [/NAZİRLƏR KABİNETİNİN QƏRAR/, 'Cabinet of Ministers decisions'], [/NAZİRLƏR KABİNETİNİN SƏRƏNCAM/, 'Cabinet of Ministers orders'],
+    [/^Qanunlar$/, 'Laws and codes'], [/MƏRKƏZİ SEÇKİ KOMİSSİYASI/, 'Central Election Commission decisions and instructions'],
+    [/MİLLİ MƏCLİSİNİN QƏRAR/, 'Milli Məclis resolutions'], [/YERLİ ÖZÜNÜİDARƏ/, 'Municipal decisions'],
+    [/KONSTİTUSİYA MƏHKƏMƏSİ/, 'Constitutional Court decisions'], [/^Dövlət Statistika Komitəsi$/, 'State Statistics Committee'],
+    [/^Ədliyyə Nazirliyi$/, 'Ministry of Justice'], [/^Mərkəzi bankın qərarı$/, 'Central Bank decisions']];
+  const name = (k) => names.find(([re]) => re.test(k))?.[1] ?? k;
+  return ['| Kind of act | Acts | Words |', '|---|---:|---:|',
+    ...head.map(([k, e]) => `| ${name(k)} | ${fmt(e.rows)} | ${fmt(e.words)} |`),
+    `| Other bodies (${top.length - head.length} kinds) | ${fmt(rest.rows)} | ${fmt(rest.words)} |`].join('\n');
+};
 const sumWords = (rows) => rows.reduce((n, r) => n + (r.words ?? 0), 0);
+const laws = kept(part.laws);
+const lawWords = sumWords(laws);
 const donations = kept(part.donations);
 const donWords = sumWords(donations);
 const litRows = kept(part.literature).length;
@@ -66,8 +115,8 @@ const dupes = finished.reduce((n, f) => n + f.stats.duplicates, 0);
 const normalized = finished.reduce((n, f) => n + f.stats.normalized, 0);
 
 const pending = Object.entries(parl).filter(([, s]) => s.missing).map(([k, s]) => `${s.missing} ${k}`);
-const totalRows = litRows + lit.translations.included + parlRows + donations.length;
-const totalWords = litWords + lit.translations.words + parlWords + donWords;
+const totalRows = litRows + lit.translations.included + parlRows + laws.length + donations.length;
+const totalWords = litWords + lit.translations.words + parlWords + lawWords + donWords;
 const label = { laws: 'Laws', resolutions: 'Resolutions', transcripts: 'Session transcripts', bills: 'Bill readings' };
 
 // The benchmark: the first set (cloze, diacritics) is frozen as published, the hard set is made
@@ -142,6 +191,15 @@ const vars = {
   pendingNote: pending.length
     ? `Listed on meclis.gov.az but without text in this release: ${pending.join(', ')} (not yet downloaded, or the site serves a broken file).`
     : 'Every document listed on meclis.gov.az when this release was built has its text.',
+  lawsConfig: laws.length
+    ? '- config_name: laws\n  data_files:\n  - split: train\n    path: laws/train.jsonl\n  - split: test\n    path: laws/test.jsonl\n'
+    : '',
+  lawsRow: laws.length
+    ? `| \`laws\` | Legal acts from [e-qanun.az](https://e-qanun.az), the Ministry of Justice's database: laws and codes (the Tax Code among them), presidential decrees and orders, Cabinet decisions, ministries' and committees' rules, Constitutional Court decisions, as in force today | ${fmt(laws.length)} | ${fmt(lawWords)} | Official texts, not protected by copyright (Law on Copyright and Related Rights, art. 7) |\n`
+    : '',
+  lawsSection: laws.length
+    ? `## Laws\n\n${lawTable(laws)}\n\nEach row is one legal act as the database serves it today: amended acts in their amended text, repealed ones too (\`status\`: Qüvvədədir in force, Ləğv olunmuşdur repealed). Fields: \`id\`, \`title\`, \`type\`, \`number\`, \`status\`, \`accepted\`, \`effective\`, \`text\`, \`words\`, \`url\`, \`source\`, \`license\`, \`transcription\`, \`needs_review\`, \`collected\`. Tax law is here in full: the Tax Code and the decrees and decisions on taxes (${fmt(laws.filter((r) => /vergi/i.test(r.title ?? '')).length)} acts with «vergi» in the title).\n\nThe texts are the database's Word documents turned into plain text, one paragraph per line. Left out: pardon decrees and decrees of awards and honorary titles, which are lists of people's names (${fmt(lawStats.peopleLists ?? 0)} acts). ${fmt(laws.filter((r) => r.needs_review).length)} acts whose letters came out garbled (typed in one code page, saved as another) have \`needs_review: true\`. The laws Milli Məclis passed are in \`parliament\` too, as passed; here they are as amended since.\n\n`
+    : '',
   donationsConfig: donations.length
     ? '- config_name: donations\n  data_files:\n  - split: train\n    path: donations/train.jsonl\n  - split: test\n    path: donations/test.jsonl\n'
     : '',
@@ -164,10 +222,10 @@ fs.writeFileSync(path.join(REL, 'README.md'), card);
 const upload = ['README.md', 'literature/README.md', 'literature/train.jsonl', 'literature/test.jsonl', 'literature/translations.jsonl',
   'literature/authors.jsonl', 'parliament/train.jsonl', 'parliament/test.jsonl',
   'benchmark/cloze.jsonl', 'benchmark/diacritics.jsonl', 'benchmark/cloze_hard.jsonl', 'benchmark/diacritics_hard.jsonl',
-  'benchmark/score.py', ...(donations.length ? ['donations/train.jsonl', 'donations/test.jsonl'] : [])];
+  'benchmark/score.py', ...(laws.length ? ['laws/train.jsonl', 'laws/test.jsonl'] : []), ...(donations.length ? ['donations/train.jsonl', 'donations/test.jsonl'] : [])];
 let bytes = 0;
 for (const f of upload) bytes += fs.statSync(path.join(REL, f)).size;
 console.log(`release ${vars.date}: ${vars.totalRows} documents, ${vars.totalWords} words, ${(bytes / 1e6).toFixed(0)} MB to upload`);
-console.log(`  literature ${vars.litRows} · translations ${vars.trRows} · parliament ${vars.parlRows} · donations ${donations.length}`);
+console.log(`  literature ${vars.litRows} · translations ${vars.trRows} · parliament ${vars.parlRows} · laws ${fmt(laws.length)} · donations ${donations.length}`);
 console.log(`  test ${vars.testRows} rows (${vars.testWords} words) · ${vars.dupes} duplicates dropped · ${vars.normalized} rows normalised`);
 fs.writeFileSync(path.join(REL, 'upload.txt'), upload.join('\n') + '\n');
