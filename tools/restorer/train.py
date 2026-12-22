@@ -5,7 +5,7 @@ Each line is stripped of its marks; the loss is binary cross-entropy on the lett
 one. Checks the validation lines every --eval steps and keeps the best weights in
 data/restorer/model/ (weights.safetensors, config.json, vocab.json). Needs MLX (Apple silicon).
 
-    python3 tools/restorer/train.py [--steps 12000] [--batch 64] [--dims 256] [--layers 4] [--lr 1e-3]
+    python3 tools/restorer/train.py [--steps 12000] [--batch 64] [--dims 256] [--layers 4] [--lr 1e-3] [--out data/restorer/model]
 """
 import argparse
 import array
@@ -97,6 +97,7 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--eval", type=int, default=1000)
     ap.add_argument("--limit", type=int, default=0, help="use only this many training lines (smoke test)")
+    ap.add_argument("--out", default=str(OUT), help="where to write the model (default data/restorer/model)")
     args = ap.parse_args()
 
     lines = (DATA / "train.txt").read_text(encoding="utf-8").split("\n")
@@ -120,9 +121,10 @@ def main():
     opt = optim.AdamW(learning_rate=schedule, weight_decay=0.01)
     step_fn = nn.value_and_grad(model, loss_fn)
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    vocab.save(OUT / "vocab.json")
-    (OUT / "config.json").write_text(json.dumps(model.config), encoding="utf-8")
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    vocab.save(out / "vocab.json")
+    (out / "config.json").write_text(json.dumps(model.config), encoding="utf-8")
     best = -1.0
     rnd = random.Random(1)
     started, seen, running = time.time(), 0, None
@@ -139,7 +141,7 @@ def main():
             print(f"step {step} valid: letters {100 * letters:.2f}% sentences {100 * sentences:.1f}%", flush=True)
             if letters > best:
                 best = letters
-                model.save_weights(str(OUT / "weights.safetensors"))
+                model.save_weights(str(out / "weights.safetensors"))
         if step >= args.steps:
             break
     print(f"best valid letters {100 * best:.2f}%")

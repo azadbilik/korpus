@@ -58,14 +58,19 @@ const lawRows = fs.existsSync(lawSrc) ? readJsonl(lawSrc) : [];
 const donSrc = path.join(DATA, 'donations/donations.jsonl');
 const donationRows = fs.existsSync(donSrc) ? readJsonl(donSrc) : [];
 
+// Sentences: Tatoeba (CC BY) and Common Voice (CC0), from collectors/sentences.mjs
+const senSrc = path.join(DATA, 'sentences/sentences.jsonl');
+const sentenceRows = fs.existsSync(senSrc) ? readJsonl(senSrc) : [];
+
 const finished = finish([
   { name: 'literature', rows: readJsonl(path.join(REL, 'literature/works.jsonl')), script: (r) => r.script, group: (r) => r.id },
   { name: 'parliament', rows: readJsonl(path.join(REL, 'parliament/parliament.jsonl')), script: () => 'Latn', group: (r) => r.id.replace(/-r\d+$/, '') },
   { name: 'laws', rows: lawRows, script: () => 'Latn', group: (r) => r.id },
   { name: 'donations', rows: donationRows, script: (r) => r.script, group: (r) => r.id },
+  { name: 'sentences', rows: sentenceRows, script: () => 'Latn', group: (r) => r.id },
 ]);
 const part = Object.fromEntries(finished.map((f) => [f.name, f]));
-fs.rmSync(path.join(REL, 'donations'), { recursive: true, force: true });
+for (const p of ['donations', 'sentences']) fs.rmSync(path.join(REL, p), { recursive: true, force: true });
 for (const f of finished) {
   if (!f.train.length && !f.test.length) continue;
   fs.mkdirSync(path.join(REL, f.name), { recursive: true });
@@ -105,6 +110,9 @@ const laws = kept(part.laws);
 const lawWords = sumWords(laws);
 const donations = kept(part.donations);
 const donWords = sumWords(donations);
+const sentences = kept(part.sentences);
+const senWords = sumWords(sentences);
+const tatoeba = sentences.filter((r) => r.source === 'tatoeba');
 const litRows = kept(part.literature).length;
 const litWords = sumWords(kept(part.literature));
 const parlRows = kept(part.parliament).length;
@@ -115,8 +123,8 @@ const dupes = finished.reduce((n, f) => n + f.stats.duplicates, 0);
 const normalized = finished.reduce((n, f) => n + f.stats.normalized, 0);
 
 const pending = Object.entries(parl).filter(([, s]) => s.missing).map(([k, s]) => `${s.missing} ${k}`);
-const totalRows = litRows + lit.translations.included + parlRows + laws.length + donations.length;
-const totalWords = litWords + lit.translations.words + parlWords + lawWords + donWords;
+const totalRows = litRows + lit.translations.included + parlRows + laws.length + donations.length + sentences.length;
+const totalWords = litWords + lit.translations.words + parlWords + lawWords + donWords + senWords;
 const label = { laws: 'Laws', resolutions: 'Resolutions', transcripts: 'Session transcripts', bills: 'Bill readings' };
 
 // The benchmark: the first set (cloze, diacritics) is frozen as published, the hard set is made
@@ -209,6 +217,15 @@ const vars = {
   donationsSection: donations.length
     ? `## Donations\n\nEveryday writing (letters, diaries, stories, poems) that people gave under CC0 through [azadbilik.org/bagisla](https://azadbilik.org/bagisla/). Each donor confirmed the text is their own, contains no one's personal details, and that they are 16 or older; an editor read every text before it went in. Rows carry no names, emails or exact times. Fields: \`id\`, \`text\`, \`title\`, \`kind\`, \`script\`, \`region\`, \`year_written\`, \`words\`, \`donated_on\`, \`consent_version\`, \`license\`, \`source\`, \`transcription\`, \`needs_review\`, \`collected\`.\n\n`
     : 'Donated writing from [azadbilik.org/bagisla](https://azadbilik.org/bagisla/) joins in a later release.\n\n',
+  sentencesConfig: sentences.length
+    ? '- config_name: sentences\n  data_files:\n  - split: train\n    path: sentences/train.jsonl\n'
+    : '',
+  sentencesRow: sentences.length
+    ? `| \`sentences\` | Short everyday sentences: [Tatoeba](https://tatoeba.org) (${fmt(tatoeba.length)}) and [Mozilla Common Voice](https://commonvoice.mozilla.org)'s read-aloud sentences (${fmt(sentences.length - tatoeba.length)}) | ${fmt(sentences.length)} | ${fmt(senWords)} | Tatoeba CC BY 2.0 FR (credit its authors); Common Voice CC0 |\n`
+    : '',
+  sentencesSection: sentences.length
+    ? `## Sentences\n\nOne sentence per row. [Tatoeba](https://tatoeba.org)'s ${fmt(tatoeba.length)} are written by its members, mostly everyday speech («Nə var, nə yox?»), and are the most conversational text here. They are under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/): reusing them means crediting their authors, so each row keeps its author's Tatoeba username (\`author\`) and the sentence's page (\`url\`). [Mozilla Common Voice](https://commonvoice.mozilla.org)'s ${fmt(sentences.length - tatoeba.length)} are the sentences people read aloud for its voice dataset, mostly short sentences taken from Wikipedia, CC0. Fields: \`id\`, \`text\`, \`words\`, \`author\` and \`added\` (Tatoeba), \`url\`, \`source\`, \`license\`, \`language\`, \`script\`, \`needs_review\`, \`collected\`. All are in \`train\`: the test split takes documents of 50 words or more.\n\n`
+    : '',
 };
 
 let card = fs.readFileSync(path.join(import.meta.dirname, 'card.md'), 'utf8');
@@ -222,10 +239,11 @@ fs.writeFileSync(path.join(REL, 'README.md'), card);
 const upload = ['README.md', 'literature/README.md', 'literature/train.jsonl', 'literature/test.jsonl', 'literature/translations.jsonl',
   'literature/authors.jsonl', 'parliament/train.jsonl', 'parliament/test.jsonl',
   'benchmark/cloze.jsonl', 'benchmark/diacritics.jsonl', 'benchmark/cloze_hard.jsonl', 'benchmark/diacritics_hard.jsonl',
-  'benchmark/score.py', ...(laws.length ? ['laws/train.jsonl', 'laws/test.jsonl'] : []), ...(donations.length ? ['donations/train.jsonl', 'donations/test.jsonl'] : [])];
+  'benchmark/score.py', ...(laws.length ? ['laws/train.jsonl', 'laws/test.jsonl'] : []), ...(donations.length ? ['donations/train.jsonl', 'donations/test.jsonl'] : []),
+  ...(sentences.length ? ['sentences/train.jsonl'] : [])];
 let bytes = 0;
 for (const f of upload) bytes += fs.statSync(path.join(REL, f)).size;
 console.log(`release ${vars.date}: ${vars.totalRows} documents, ${vars.totalWords} words, ${(bytes / 1e6).toFixed(0)} MB to upload`);
-console.log(`  literature ${vars.litRows} · translations ${vars.trRows} · parliament ${vars.parlRows} · laws ${fmt(laws.length)} · donations ${donations.length}`);
+console.log(`  literature ${vars.litRows} · translations ${vars.trRows} · parliament ${vars.parlRows} · laws ${fmt(laws.length)} · donations ${donations.length} · sentences ${fmt(sentences.length)}`);
 console.log(`  test ${vars.testRows} rows (${vars.testWords} words) · ${vars.dupes} duplicates dropped · ${vars.normalized} rows normalised`);
 fs.writeFileSync(path.join(REL, 'upload.txt'), upload.join('\n') + '\n');

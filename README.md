@@ -2,7 +2,7 @@
 
 An open corpus of Azerbaijani text for language work: training and testing language models, spell-checkers, script converters and search. This repository holds the collectors, the permissions register and the build. The data itself is published on Hugging Face, not here: [azadbilik/korpus](https://huggingface.co/datasets/azadbilik/korpus) (CC0).
 
-**Releases:** 2026-12-21, the first: 37,455 documents, 25.5M words (literature and parliament). Same day, second: train and test splits (268 held-out documents), 82 duplicates dropped, text normalised; 37,373 documents. 2026-12-22, third: literature test split 5% and a hard benchmark set. Same day, fourth: laws from e-qanun.az (57,522 acts, 68.4M words); 94,895 documents, 93.9M words.
+**Releases:** 2026-12-21, the first: 37,455 documents, 25.5M words (literature and parliament). Same day, second: train and test splits (268 held-out documents), 82 duplicates dropped, text normalised; 37,373 documents. 2026-12-22, third: literature test split 5% and a hard benchmark set. Same day, fourth: laws from e-qanun.az (57,522 acts, 68.4M words); 94,895 documents, 93.9M words. Fifth: everyday sentences from Tatoeba and Common Voice; 201,466 rows, 94.6M words.
 
 ## Sources
 
@@ -14,6 +14,7 @@ An open corpus of Azerbaijani text for language work: training and testing langu
 | Parliament | [meclis.gov.az](https://meclis.gov.az): laws, resolutions, session transcripts (2005 on), current bills with each reading (`collectors/meclis.mjs`) | Official documents | Released: 6,365 documents, 16.2M words |
 | News and articles | Outlets that granted an open licence, from the register | As granted | Not started |
 | Donated text | People's own writing, given under CC0 through [azadbilik.org/bagisla](https://azadbilik.org/bagisla/), once an editor accepts it in kitabxana's admin (`collectors/donations.mjs`) | CC0, with consent | Collecting |
+| Everyday sentences | [Tatoeba](https://tatoeba.org) (CC BY 2.0 FR, each row credits its author) and [Mozilla Common Voice](https://github.com/common-voice/common-voice)'s Azerbaijani sentences (CC0), via `collectors/sentences.mjs` | CC BY 2.0 FR and CC0 | 106,571 sentences, 0.76M words (2026-12-22) |
 
 ## Rules
 
@@ -33,6 +34,7 @@ npm run eqanun -- texts           # full texts → data/eqanun/texts/ (needs an 
 npm run meclis -- list            # parliament listings → data/meclis/<section>.jsonl
 npm run meclis -- fetch           # PDFs and bill pages, and their text (needs poppler's pdftotext)
 KITABXANA_TOKEN=… npm run donations   # accepted donations → data/donations/donations.jsonl
+node collectors/sentences.mjs     # Tatoeba + Common Voice sentences → data/sentences/sentences.jsonl
 ```
 
 The parliament texts come out as `pdftotext` gives them: hard-wrapped lines, page numbers, headers. Joining lines and dropping page furniture is a build step, not the collector's job. Old bills are not kept: the site shows only the current ones.
@@ -57,14 +59,14 @@ The benchmark is made from the test split in two sets. The first (635 fill-in-th
 
 The parliament build joins hard-wrapped lines into paragraphs, drops page numbers and table figures, joins words broken over a line and closes up letter-spaced headings (`build/clean.mjs`). The card is `build/card.md`; every number in it comes from the data.
 
-Upload to the Hugging Face dataset `azadbilik/korpus` (CC0):
+Upload to the Hugging Face dataset `azadbilik/korpus` (CC0, with Tatoeba's sentences CC BY):
 
 ```bash
 hf upload azadbilik/korpus data/release . --repo-type dataset \
   --include README.md --include 'literature/README.md' --include 'literature/train.jsonl' \
   --include 'literature/test.jsonl' --include 'literature/translations.jsonl' --include 'literature/authors.jsonl' \
   --include 'parliament/train.jsonl' --include 'parliament/test.jsonl' --include 'laws/train.jsonl' \
-  --include 'laws/test.jsonl' --include 'donations/*.jsonl' \
+  --include 'laws/test.jsonl' --include 'donations/*.jsonl' --include 'sentences/train.jsonl' \
   --include 'benchmark/cloze.jsonl' --include 'benchmark/diacritics.jsonl' --include 'benchmark/cloze_hard.jsonl' \
   --include 'benchmark/diacritics_hard.jsonl' --include 'benchmark/score.py' \
   --delete 'literature/works.jsonl' --delete 'parliament/parliament.jsonl' --delete 'laws/laws.jsonl'

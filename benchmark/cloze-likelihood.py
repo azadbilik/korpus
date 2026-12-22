@@ -47,12 +47,14 @@ def main():
     ap.add_argument("--model", required=True)
     ap.add_argument("--sets", default="cloze,cloze_hard")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--adapter", help="a LoRA adapter folder (mlx-lm), e.g. data/lora/gemma-3-12b")
+    ap.add_argument("--name", help="run folder name, default <model>-likelihood")
     ap.add_argument("--batch", type=int, default=1, help="items per forward pass")
     args = ap.parse_args()
 
     mx.set_cache_limit(1 << 30)  # freed buffers are otherwise kept, and a 262k vocabulary fills memory over a run
-    model, tokenizer = load(args.model)
-    name = re.sub(r"[/:]", "-", args.model.split("/")[-1]) + "-likelihood"
+    model, tokenizer = load(args.model, adapter_path=args.adapter)
+    name = args.name or re.sub(r"[/:]", "-", args.model.split("/")[-1]) + "-likelihood"
     out = BENCH / "runs" / name
     out.mkdir(parents=True, exist_ok=True)
     for s in args.sets.split(","):
@@ -84,7 +86,7 @@ def main():
             p[1] += 1
         (out / f"{s}.predictions.jsonl").write_text("".join(json.dumps(p, ensure_ascii=False) + "\n" for p in preds), encoding="utf-8")
         scores = {
-            "model": args.model, "method": "sentence log-probability, mlx-lm", "items": len(items),
+            "model": args.model, "adapter": args.adapter, "method": "sentence log-probability, mlx-lm", "items": len(items),
             "accuracy_sum": round(100 * right_sum / len(items), 1),
             "accuracy_mean": round(100 * right_mean / len(items), 1),
             "by_part_sum": {k: round(100 * v[0] / v[1], 1) for k, v in by_part.items()},

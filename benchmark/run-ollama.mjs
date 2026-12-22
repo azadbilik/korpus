@@ -4,10 +4,11 @@
  *
  *   ollama serve &  ollama pull gemma3:12b
  *   node benchmark/run-ollama.mjs --model gemma3:12b [--sets cloze,diacritics,cloze_hard,diacritics_hard]
- *                                 [--dir data/release/benchmark] [--parallel 4] [--limit N]
+ *                                 [--dir data/release/benchmark] [--parallel 4] [--limit N] [--think]
  *
  * One chat request per item, temperature 0, the answer constrained to JSON by a schema
- * ({answer: 0-3} for cloze, {output: string} for diacritics); thinking off where a model has it.
+ * ({answer: 0-3} for cloze, {output: string} for diacritics); thinking off where a model has it, unless --think (then
+ * the run goes to runs/<model>-think/ and the model gets room to reason before it answers).
  * Writes <dir>/runs/<model>/<set>.predictions.jsonl and <set>.scores.json. Resumable: items
  * already answered are skipped.
  */
@@ -28,8 +29,10 @@ const DIR = path.resolve(arg('dir', path.join(import.meta.dirname, '../data/rele
 const SETS = arg('sets', 'cloze,diacritics,cloze_hard,diacritics_hard').split(',');
 const PARALLEL = Number(arg('parallel', 4));
 const LIMIT = Number(arg('limit', Infinity));
+const THINK = process.argv.includes('--think');
+const budget = (set) => (task(set) === 'cloze' ? (THINK ? 4096 : 32) : THINK ? 8192 : 1024);
 const HOST = process.env.OLLAMA_HOST ?? 'http://127.0.0.1:11434';
-const OUT = path.join(DIR, 'runs', MODEL.replace(/[/:]/g, '-'));
+const OUT = path.join(DIR, 'runs', MODEL.replace(/[/:]/g, '-') + (THINK ? '-think' : ''));
 const SCORER = path.join(import.meta.dirname, 'score.py');
 
 const CLOZE_SYSTEM = 'You are taking an Azerbaijani language test. One word in the sentence is replaced by ___. Choose the option that the original text had. Reply with its number only, as JSON.';
@@ -63,9 +66,9 @@ async function ask(set, item) {
         body: JSON.stringify({
           model: MODEL,
           stream: false,
-          think: false,
+          think: THINK,
           format: r.schema,
-          options: { temperature: 0, num_predict: task(set) === 'cloze' ? 32 : 1024 },
+          options: { temperature: 0, num_predict: budget(set) },
           messages: [{ role: 'system', content: r.system }, { role: 'user', content: r.user }],
         }),
       });
@@ -91,7 +94,7 @@ async function askWithoutThink(set, item, r) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: MODEL, stream: false, format: r.schema,
-      options: { temperature: 0, num_predict: task(set) === 'cloze' ? 32 : 1024 },
+      options: { temperature: 0, num_predict: budget(set) },
       messages: [{ role: 'system', content: r.system }, { role: 'user', content: r.user }],
     }),
   });

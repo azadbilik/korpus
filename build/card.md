@@ -1,6 +1,8 @@
 ---
 pretty_name: Azad Bilik Korpus — open Azerbaijani text
-license: cc0-1.0
+license:
+- cc0-1.0
+- cc-by-2.0
 language:
 - az
 - fa
@@ -58,7 +60,7 @@ configs:
     path: parliament/train.jsonl
   - split: test
     path: parliament/test.jsonl
-{{lawsConfig}}{{donationsConfig}}---
+{{lawsConfig}}{{donationsConfig}}{{sentencesConfig}}---
 
 # Azad Bilik Korpus: Open Azerbaijani Text
 
@@ -74,7 +76,7 @@ Azerbaijani has little clean, openly licensed text, and language tools handle it
 | `translations` | Translations of those works, aligned to their originals | {{trRows}} | {{trWords}} | Public domain (translator too) |
 | `authors` | The library's authors: names in three languages, dates, rights status | {{authorRows}} | — | Facts |
 | `parliament` | [Milli Məclis](https://meclis.gov.az): laws, resolutions, session transcripts from 2005, bills with each reading | {{parlRows}} | {{parlWords}} | Official texts, not protected by copyright (Azerbaijani Law on Copyright and Related Rights, art. 7) |
-{{lawsRow}}{{donationsRow}}
+{{lawsRow}}{{donationsRow}}{{sentencesRow}}
 Persian makes up {{faShare}} of the literature words: classical poets of Azerbaijan who wrote in it, Saib Təbrizi, Nizami Gəncəvi and Xaqani Şirvani among them. For Azerbaijani only, keep `language` = `aze`. Details of the literature part, its fields and how its texts were made are in [literature/README.md](literature/README.md).
 
 ## Parliament
@@ -85,7 +87,7 @@ Each row is one law, resolution or session transcript, or one reading of a bill.
 
 The texts come from the PDFs' text layer (`text-layer`) or from the site's pages (`web-text`). The build joins hard-wrapped lines into paragraphs (one per line), drops page numbers, joins words broken over a line and closes up letter-spaced headings. Figures in tables (vote counts) are dropped: they are in the source PDF. Transcripts are the parliament's own official record of its sessions, published as such; the speeches in them are part of that record.
 
-{{lawsSection}}{{donationsSection}}## Splits and quality
+{{lawsSection}}{{donationsSection}}{{sentencesSection}}## Splits and quality
 
 `literature`, `parliament`, `laws` and `donations` each have a `train` and a `test` split. The test split, {{testRows}} documents and {{testWords}} words, holds about 1% of the clean rows (`needs_review: false`, 50 words or more) of parliament, laws and donations and 5% of literature's, chosen by a hash of the row's id (for bills, the bill's, so all its readings sit on one side). Use it to measure how well a model knows Azerbaijani (in `literature`, keep `language` = `aze`); it does not change between releases unless its rows do. Literature's share went from 1% to 5% on 2026-12-22, for the hard benchmark; every row that was in test then still is.
 
@@ -185,4 +187,4 @@ Each row carries its source, URL, licence, how the text was made (`transcription
 
 ## Licence
 
-Azad Bilik dedicates this compilation to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The texts in it are public domain or CC0 themselves; each row's `license` says which. Something here that should not be? Write to hello@azadbilik.org and it comes out of the next release.
+Azad Bilik dedicates this compilation to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The texts in it are public domain or CC0 themselves, except Tatoeba's sentences in `sentences`, which are CC BY 2.0 FR: credit their authors (each row's `author` and `url`) when you reuse them. Each row's `license` says which. Something here that should not be? Write to hello@azadbilik.org and it comes out of the next release.
