@@ -78,6 +78,10 @@ hf upload azadbilik/korpus data/release . --repo-type dataset \
 
 `benchmark/cloze-likelihood.py --model <mlx-community repo>` scores fill-in-the-word without a chat prompt: each option goes into the blank and the model's most likely sentence is its answer (needs `mlx-lm`, e.g. in a venv: `python3 -m venv --system-site-packages data/venv && data/venv/bin/pip install mlx-lm`). Base models score 16 to 25 points higher this way than in chat: Gemma 3 12B 91.0% on the first set, against 67.2%.
 
+`tools/lora/prepare.py` cuts the train split into pieces for a LoRA fine-tune (`data/lora/{train,valid}.jsonl`); train with `mlx_lm lora --model mlx-community/gemma-3-12b-pt-4bit --train --data data/lora --adapter-path data/lora/gemma-3-12b --iters 1000 --batch-size 2 --max-seq-length 1024 --num-layers 16 --learning-rate 5e-5 --grad-checkpoint` and score with `cloze-likelihood.py --adapter data/lora/gemma-3-12b`. That run took Gemma 3 12B from 91.0% to 93.7% on the first set and from 81.8% to 83.4% on the hard one.
+
+`run-ollama.mjs --think` turns thinking on (output goes to `runs/<model>-think/`). With `--limit`, rescore on the same subset: the script's own scores count missing items as wrong.
+
 ## Diacritics restorer
 
 `tools/restorer/` trains a small character-level transformer (MLX, Apple silicon) that puts ə ı ö ü ş ç ğ back into text typed without them. It can only add marks to e i o u s c g, so nothing else in the text changes.

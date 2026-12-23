@@ -138,6 +138,7 @@ Scored on 2026-12-22. Diacritics columns: ambiguous words / whole sentences righ
 |---|---:|---:|---:|---:|
 | Claude Opus 5.5 | 97.2% | 97.1% / 91.9% | 94.9% | 90.7% / 71.4% |
 | Azad Bilik diacritics restorer (3.2M parameters, trained on this train split) | — | 93.4% / 86.7% | — | 58.8% / 25.3% |
+| The same restorer at 10.7M parameters | — | 90.5% / 84.0% | — | 59.0% / 26.3% |
 | gemma3:27b | 74.6% | 69.8% / 25.1% | 68.8% | 48.4% / 3.9% |
 | qwen3:14b | 71.0% | 64.0% / 3.4% | 68.1% | 37.4% / 1.6% |
 | gemma3:12b | 67.2% | 62.0% / 13.6% | 65.0% | 41.9% / 1.6% |
@@ -146,7 +147,8 @@ Scored on 2026-12-22. Diacritics columns: ambiguous words / whole sentences righ
 
 - **Claude** was run through Claude Code subagents that saw only the items, not through the API with a fixed prompt, so take it as a rough reading. The same model flagged the hard cloze items where more than one option fits; a native speaker then checked the flags and put back the items where only the original fits. Parliament is close to solved for it; literature is where it slips, mostly by turning older spellings into today's («yürəgi» → «ürəyi»).
 - **The open models** ran locally (ollama, `benchmark/run-ollama.mjs` in the GitHub repo): one chat request per item, temperature 0, the answer held to JSON, thinking off. All of them restore diacritics worse than a word list: they change other letters, rewrite words and slip into Cyrillic. Scoring only the spelling they pick for each word (`constrained_ambiguous_word_accuracy` in `score.py`) lifts them by 1 to 10 points and leaves the order the same.
-- **The restorer** is a small character-level transformer trained in about an hour and a half on a laptop, on this dataset's train split with the letters stripped (`tools/restorer/` in the GitHub repo; the model itself is [azadbilik/diacritics-restorer](https://huggingface.co/azadbilik/diacritics-restorer)). It can only add marks to e i o u s c g, so it never changes anything else. On the first set it beats every open model and the word list, with parliament nearly solved (98.4% of ambiguous words) and literature behind (88.0%). On the hard set, whose words are chosen so the commoner spelling is wrong, it leans to the commoner spelling.
+- **The restorer** is a small character-level transformer trained in about an hour and a half on a laptop, on this dataset's train split with the letters stripped (`tools/restorer/` in the GitHub repo; the model itself is [azadbilik/diacritics-restorer](https://huggingface.co/azadbilik/diacritics-restorer)). It can only add marks to e i o u s c g, so it never changes anything else. On the first set it beats every open model and the word list, with parliament nearly solved (98.4% of ambiguous words) and literature behind (88.0%). On the hard set, whose words are chosen so the commoner spelling is wrong, it leans to the commoner spelling. A version three times the size (6 layers, 384 wide, 20,000 steps, about four and a half hours) got 99.5% of the letters right on held-out training text but scored worse on the first set and the same on the hard one, so the small model stays the published one.
+- **Thinking on:** qwen3:14b with thinking on, scored on the first 100 items of each set against the same 100 with thinking off: cloze 81% against 75%, hard cloze 76% against 70%; diacritics 20.0% against 73.3% of ambiguous words, hard diacritics 21.3% against 40.4%. Thinking helps it pick the word and hurts restoring it: on 21 of 100 diacritics items it thought until the 8,192-token budget ran out and gave no answer, and its answers rewrote more of the sentence.
 
 #### Cloze by likelihood
 
@@ -158,8 +160,11 @@ Asking a model in chat measures its chat skills as well as its Azerbaijani. Scor
 | Gemma 3 12B (base) | 91.0% / 67.2% | 81.8% / 65.0% |
 | Llama 3.1 8B (base) | 81.3% / 56.7% | 70.6% / 54.5% |
 | Qwen3-14B (chat model) | 75.7% / 71.0% | 62.9% / 68.1% |
+| Gemma 3 12B (base) + LoRA on this train split | 93.7% / — | 83.4% / — |
 
 The base models know far more Azerbaijani than their chat answers show: 16 to 25 points more. The gap to Claude narrows but stays, widest on the hard set and in literature. The chat-tuned Qwen3 gains little, and on the hard set loses.
+
+The last row is Gemma 3 12B after a short fine-tune on this dataset's train split (LoRA on 16 layers, 1,000 steps of 2 pieces of up to 1,024 tokens, about 1.3M tokens of literature, parliament and laws, four hours on a laptop; `tools/lora/prepare.py` in the GitHub repo). It gains 2.7 points on the first set and 1.6 on the hard one, and passes the untuned 27B model on both.
 
 ### Scoring
 
