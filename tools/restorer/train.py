@@ -11,6 +11,11 @@ Hard cases (tools/restorer/prepare_hard.py): `--init data/restorer/model --hard 
 trained model, with 30% of each batch from data/restorer/hard.txt (lines whose right spelling is
 not the commonest for the letters). It is then scored on hard-valid.txt too and keeps the weights
 with the best mean of the two letter scores.
+
+More literature (tools/restorer/prepare_literature.py): `--literature 0.2` also takes 20% of each
+batch from data/restorer/literature.txt, scores literature-valid.txt and counts it in that mean.
+Lines of the validation files are kept out of training, and so are the lines that hold a benchmark
+sentence, once tools/restorer/benchmark_lines.py has listed them.
 """
 import argparse
 import array
@@ -65,19 +70,21 @@ class Encoder:
         return self.ids[stripped], (target != stripped).astype(mx.float32), self.cand[stripped]
 
 
-def batches(lines, enc, size, rnd, hard=None, share=0.0):
-    k = int(round(size * share)) if hard else 0
-    h = 0
+def batches(lines, enc, size, rnd, extra=()):
+    """Batches of `size` lines: a fixed share from each (pool, share) in `extra`, the rest from `lines`"""
+    pools = [[pool, int(round(size * share)), 0] for pool, share in extra if pool and share]
+    own = size - sum(k for _, k, _ in pools)
     while True:
         rnd.shuffle(lines)
-        for b in range(0, len(lines) - size, size - k):
-            batch = lines[b:b + size - k]
-            if k:
-                if h + k > len(hard):
-                    rnd.shuffle(hard)
-                    h = 0
-                batch = batch + hard[h:h + k]
-                h += k
+        for b in range(0, len(lines) - size, own):
+            batch = lines[b:b + own]
+            for p in pools:
+                pool, k, at = p
+                if at + k > len(pool):
+                    rnd.shuffle(pool)
+                    at = 0
+                batch = batch + pool[at:at + k]
+                p[2] = at + k
             yield enc(batch)
 
 
@@ -114,6 +121,7 @@ def main():
     ap.add_argument("--out", default=str(OUT), help="where to write the model (default data/restorer/model)")
     ap.add_argument("--init", help="start from this model's weights and vocabulary")
     ap.add_argument("--hard", type=float, default=0.0, help="share of each batch from hard.txt")
+    ap.add_argument("--literature", type=float, default=0.0, help="share of each batch from literature.txt")
     args = ap.parse_args()
 
     lines = (DATA / "train.txt").read_text(encoding="utf-8").split("\n")
@@ -121,10 +129,20 @@ def main():
     if args.limit:
         lines = lines[: args.limit]
     valid = [l for l in (DATA / "valid.txt").read_text(encoding="utf-8").split("\n") if l]
-    hard = hard_valid = None
+    read = lambda name: [l for l in (DATA / name).read_text(encoding="utf-8").split("\n") if l]
+    hard = hard_valid = lit = lit_valid = None
     if args.hard:
-        hard = [l for l in (DATA / "hard.txt").read_text(encoding="utf-8").split("\n") if l]
-        hard_valid = [l for l in (DATA / "hard-valid.txt").read_text(encoding="utf-8").split("\n") if l]
+        hard, hard_valid = read("hard.txt"), read("hard-valid.txt")
+    if args.literature:
+        lit, lit_valid = read("literature.txt"), read("literature-valid.txt")
+    held = set(valid) | set(hard_valid or ()) | set(lit_valid or ())
+    if (DATA / "benchmark-lines.txt").exists():  # tools/restorer/benchmark_lines.py
+        held |= set(read("benchmark-lines.txt"))
+    lines = [l for l in lines if l not in held]
+    hard = hard and [l for l in hard if l not in held]
+    lit = lit and [l for l in lit if l not in held]
+    extra = [(hard, args.hard), (lit, args.literature)]
+    checks = [("hard", hard_valid), ("literature", lit_valid)]
     if args.init:
         vocab = Vocab.load(Path(args.init) / "vocab.json")
     else:
@@ -144,10 +162,19 @@ def main():
         model = Restorer(len(vocab), dims=args.dims, layers=args.layers, heads=args.heads)
     n_params = sum(v.size for _, v in tree_flatten(model.parameters()))
     print(f"{n_params / 1e6:.1f}M parameters", flush=True)
-    if hard_valid:
+    def check(step):
         letters, sentences = evaluate(model, enc, valid)
-        hl, hs = evaluate(model, enc, hard_valid)
-        print(f"start valid: letters {100 * letters:.2f}% sentences {100 * sentences:.1f}% · hard letters {100 * hl:.2f}% sentences {100 * hs:.1f}%", flush=True)
+        msg, scores = f"{step} valid: letters {100 * letters:.2f}% sentences {100 * sentences:.1f}%", [letters]
+        for name, held_out in checks:
+            if held_out:
+                l, s = evaluate(model, enc, held_out)
+                msg += f" · {name} letters {100 * l:.2f}% sentences {100 * s:.1f}%"
+                scores.append(l)
+        print(msg, flush=True)
+        return sum(scores) / len(scores)
+
+    if args.init:
+        check("start")
     warmup = min(500, args.steps // 10)
     schedule = optim.join_schedules([optim.linear_schedule(1e-6, args.lr, warmup), optim.cosine_decay(args.lr, args.steps - warmup, 1e-5)], [warmup])
     opt = optim.AdamW(learning_rate=schedule, weight_decay=0.01)
@@ -160,7 +187,7 @@ def main():
     best = -1.0
     rnd = random.Random(1)
     started, seen, running = time.time(), 0, None
-    for step, (ids, lab, wt) in enumerate(batches(lines, enc, args.batch, rnd, hard, args.hard), 1):
+    for step, (ids, lab, wt) in enumerate(batches(lines, enc, args.batch, rnd, extra), 1):
         loss, grads = step_fn(model, ids, lab, wt)
         opt.update(model, grads)
         mx.eval(model.parameters(), opt.state, loss)
@@ -169,20 +196,13 @@ def main():
         if step % 100 == 0:
             print(f"step {step} loss {running:.4f} {seen / (time.time() - started):,.0f} chars/s", flush=True)
         if step % args.eval == 0 or step == args.steps:
-            letters, sentences = evaluate(model, enc, valid)
-            msg = f"step {step} valid: letters {100 * letters:.2f}% sentences {100 * sentences:.1f}%"
-            score = letters
-            if hard_valid:
-                hl, hs = evaluate(model, enc, hard_valid)
-                msg += f" · hard letters {100 * hl:.2f}% sentences {100 * hs:.1f}%"
-                score = (letters + hl) / 2
-            print(msg, flush=True)
+            score = check(f"step {step}")
             if score > best:
                 best = score
                 model.save_weights(str(out / "weights.safetensors"))
         if step >= args.steps:
             break
-    print(f"best valid letters {100 * best:.2f}%" + (" (mean with hard)" if hard_valid else ""))
+    print(f"best valid letters {100 * best:.2f}%" + (" (mean of the sets)" if hard_valid or lit_valid else ""))
 
 
 if __name__ == "__main__":
