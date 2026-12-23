@@ -1,0 +1,16 @@
+{
+  "name": { "message": "Azerbaijani letters back" },
+  "description": { "message": "Puts ə ı ö ü ş ç ğ back into Azerbaijani text typed with e i o u s c g. Runs on your device: the text is sent nowhere." },
+  "menu": { "message": "Put Azerbaijani letters back (ə ı ö ü ş ç ğ)" },
+  "command": { "message": "Put the letters back in the selection or the field" },
+  "working": { "message": "Putting the letters back…" },
+  "copy": { "message": "Copy" },
+  "copied": { "message": "Copied" },
+  "close": { "message": "Close" },
+  "nothing": { "message": "Select some text or click into a text field." },
+  "placeholder": { "message": "Seher seherinde gozel bir gun idi." },
+  "fixed": { "message": "Fixed" },
+  "loading": { "message": "Loading the model…" },
+  "ready": { "message": "Ready" },
+  "hint": { "message": "On a page: select text, right-click → Put Azerbaijani letters back, or press Alt+Shift+A." }
+}

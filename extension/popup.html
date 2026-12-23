@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: light dark; --ink: #1a1410; --muted: #6b6259; --rule: #d9d0c3; --bg: #f8f5ef; --accent: #a81e28; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #f4efe6; --muted: #a89f94; --rule: #3a322b; --bg: #14100d; --accent: #e0606a; } }
+  body { width: 22rem; margin: 0; padding: 12px; background: var(--bg); color: var(--ink); font: 13px/1.45 system-ui, sans-serif; }
+  h1 { margin: 0 0 8px; font: 600 16px/1.2 Georgia, serif; }
+  textarea, .out { box-sizing: border-box; width: 100%; min-height: 5.5rem; padding: 8px; border: 1px solid var(--rule); border-radius: 6px; font: 14px/1.5 Georgia, serif; background: transparent; color: inherit; }
+  textarea { resize: vertical; }
+  .out { margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .out:empty::before { content: attr(data-empty); color: var(--muted); }
+  .bar { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  button { padding: 4px 12px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
+  .status { margin-left: auto; color: var(--muted); font-size: 12px; }
+  p { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<h1 data-i18n="name"></h1>
+<textarea id="in" spellcheck="false" data-i18n-placeholder="placeholder"></textarea>
+<div class="out" id="out" data-i18n-empty="fixed"></div>
+<div class="bar"><button id="copy" data-i18n="copy"></button><span class="status" id="status"></span></div>
+<p data-i18n="hint"></p>
+<p><a href="https://azadbilik.org/herfler/" target="_blank">azadbilik.org/herfler</a></p>
+<script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -99,6 +99,8 @@ The 3.2M-parameter model from 2026-12-22 is on Hugging Face as [azadbilik/diacri
 
 `tools/restorer/web/restorer.js` runs the same model in plain JavaScript, with no libraries: in a browser, a web worker, a browser extension or Node. `python3 tools/restorer/export-web.py` writes its weights (`restorer.bin`, float16, 6.4 MB, and `restorer.json`); `node tools/restorer/web/compare.mjs` checks it against the MLX model (626 of 626 sentences identical). It does about 200 characters a second on one CPU core. It runs the page [azadbilik.org/herfler](https://azadbilik.org/herfler/).
 
+`extension/` is a browser extension (Chrome, Edge, Firefox) built on it: right-click or Alt+Shift+A in any text field puts the letters back, offline. See `extension/README.md`.
+
 `tools/hybrid/` adds a language model for the words the restorer can't settle: `node tools/hybrid/spellings.mjs` lists the word forms with more than one real spelling in the train split, and `tools/hybrid/rescore.py` lets the fine-tuned Gemma 3 12B (see Scoring models) choose between them by sentence likelihood. On the hard diacritics set that takes ambiguous words from 58.8% to 80.3% and whole sentences from 25.3% to 48.0%, with the first set unchanged (93.4%).
 
 ## Licence

@@ -1,0 +1,16 @@
+{
+  "name": { "message": "Hərfləri qaytar" },
+  "description": { "message": "e, i, o, u, s, c, g ilə yazılmış Azərbaycan mətninə ə, ı, ö, ü, ş, ç, ğ hərflərini qaytarır. Hər şey cihazınızda işləyir, mətn heç yerə göndərilmir." },
+  "menu": { "message": "Hərfləri qaytar (ə ı ö ü ş ç ğ)" },
+  "command": { "message": "Seçilmiş mətndə və ya sahədə hərfləri qaytar" },
+  "working": { "message": "Hərflər qaytarılır…" },
+  "copy": { "message": "Kopyala" },
+  "copied": { "message": "Kopyalandı" },
+  "close": { "message": "Bağla" },
+  "nothing": { "message": "Mətn seçin və ya yazı sahəsinə klikləyin." },
+  "placeholder": { "message": "Seher seherinde gozel bir gun idi." },
+  "fixed": { "message": "Düzəldilmiş" },
+  "loading": { "message": "Model yüklənir…" },
+  "ready": { "message": "Hazırdır" },
+  "hint": { "message": "Səhifədə: mətni seçin, sağ klik → «Hərfləri qaytar», və ya Alt+Shift+A." }
+}
