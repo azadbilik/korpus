@@ -169,6 +169,19 @@ The base models know far more Azerbaijani than their chat answers show: 16 to 25
 
 The last row is Gemma 3 12B after a short fine-tune on this dataset's train split (LoRA on 16 layers, 1,000 steps of 2 pieces of up to 1,024 tokens, about 1.3M tokens of literature, parliament and laws, four hours on a laptop; `tools/lora/prepare.py` in the GitHub repo). It gains 2.7 points on the first set and 1.6 on the hard one, and passes the untuned 27B model on both.
 
+#### Benchmark sentences that are also in the train split
+
+The benchmark is cut from test documents, but a sentence can stand in a train document as well: a law the parliament passed is also in the laws part, and legal formulas repeat from act to act. Counted word for word on 2026-12-23:
+
+| Set | Also in the train split | Parliament items | Literature items |
+|---|---:|---:|---:|
+| Cloze | 178 of 635 | 173 of 424 | 5 of 211 |
+| Diacritics | 220 of 626 | 218 of 419 | 2 of 207 |
+| Cloze (hard) | 62 of 781 | 60 of 211 | 2 of 570 |
+| Diacritics (hard) | 5 of 304 | 2 of 16 | 3 of 288 |
+
+This touches only what was trained or counted on the train split: the restorer, the LoRA fine-tune and the word-pair baseline. Their parliament scores on the first set are flattered; by how much has not been measured. Models that never saw this dataset's train split are scored as before. Literature and the hard diacritics set are nearly clean, so that is where to compare trained models. If you train on this dataset and report a score, leave out the train text that holds a benchmark sentence (`tools/restorer/benchmark_lines.py` in the GitHub repo finds it for the restorer).
+
 ### Scoring
 
 To score a model, write one JSON line per item with its `id` and, for cloze, `answer` (the option's index, 0–3), or for diacritics, `output` (the restored sentence), then run:
