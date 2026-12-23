@@ -24,6 +24,8 @@
  * Both lean to literature, two items in three where the texts allow: that is where models still
  * make mistakes. Word and word-pair counts come from the train split. Everything is seeded: the
  * same release gives the same items. Writes data/release/benchmark/{cloze,diacritics}_hard.jsonl.
+ * The hard set is frozen too since 2026-12-23: `npm run build:release` keeps the published files
+ * and runs this only with `--rebuild-hard`.
  *
  *   node build/benchmark.mjs [--items 1000]
  */

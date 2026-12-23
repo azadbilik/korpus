@@ -127,12 +127,14 @@ const totalRows = litRows + lit.translations.included + parlRows + laws.length +
 const totalWords = litWords + lit.translations.words + parlWords + lawWords + donWords + senWords;
 const label = { laws: 'Laws', resolutions: 'Resolutions', transcripts: 'Session transcripts', bills: 'Bill readings' };
 
-// The benchmark: the first set (cloze, diacritics) is frozen as published, the hard set is made
-// from the splits just written; baselines for both are scored with the same score.py users run
-for (const f of ['cloze', 'diacritics']) {
-  need(path.join(REL, `benchmark/${f}.jsonl`), `the frozen first benchmark set: download benchmark/${f}.jsonl from the Hugging Face dataset`);
+// The benchmark: both sets are frozen as published (the first on 2026-12-22, the hard one on
+// 2026-12-23), so new texts in the test split don't change them and scores stay comparable.
+// `--rebuild-hard` makes the hard set again from the splits just written (a new set, new scores).
+// Baselines for both are scored with the same score.py users run
+for (const f of ['cloze', 'diacritics', 'cloze_hard', 'diacritics_hard']) {
+  need(path.join(REL, `benchmark/${f}.jsonl`), `the frozen benchmark set: download benchmark/${f}.jsonl from the Hugging Face dataset`);
 }
-execFileSync(process.execPath, [path.join(import.meta.dirname, 'benchmark.mjs')], { stdio: 'inherit' });
+if (process.argv.includes('--rebuild-hard')) execFileSync(process.execPath, [path.join(import.meta.dirname, 'benchmark.mjs')], { stdio: 'inherit' });
 execFileSync(process.execPath, [path.join(import.meta.dirname, 'baselines.mjs')], { stdio: 'ignore' });
 fs.copyFileSync(path.resolve(import.meta.dirname, '../benchmark/score.py'), path.join(REL, 'benchmark/score.py'));
 const scoreOf = (task, set, baseline) => JSON.parse(execFileSync('python3', ['-I', path.join(REL, 'benchmark/score.py'), task,
