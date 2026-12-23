@@ -154,6 +154,7 @@ def main():
 
     enc = Encoder(vocab)
     mx.random.seed(1)
+    mx.set_cache_limit(2 << 30)  # batches differ in width, and freed buffers of every width are otherwise kept: 37 GB within 400 steps of the 10.7M model
     if args.init:
         cfg = json.loads((Path(args.init) / "config.json").read_text())
         model = Restorer(cfg["vocab_size"], dims=cfg["dims"], layers=cfg["layers"], heads=cfg["heads"])
