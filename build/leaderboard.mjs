@@ -19,7 +19,8 @@ const OUT = path.join(ROOT, 'data/release/leaderboard');
 const ENTRIES = [
   { run: ['claude-opus-5-5-claude-code-subagents', 'claude-opus-5-5-hard-subagents'], name: 'Claude Opus 5.5', how: 'chat', note: 'Claude Code subagents that saw only the items; a rough reading' },
   { run: 'azadbilik-restorer-gemma-3-12b-lora-m2', name: 'Azad Bilik restorer + Gemma 3 12B (LoRA)', how: 'restorer, then likelihood', note: 'margin picked on these sets', url: 'https://github.com/azadbilik/korpus/tree/main/tools/hybrid' },
-  { run: 'azadbilik-restorer', name: 'Azad Bilik diacritics restorer (3.2M)', how: 'character model', url: 'https://huggingface.co/azadbilik/diacritics-restorer' },
+  { run: 'azadbilik-restorer-hard', name: 'Azad Bilik diacritics restorer (3.2M, v2)', how: 'character model', url: 'https://huggingface.co/azadbilik/diacritics-restorer' },
+  { run: 'azadbilik-restorer', name: 'Azad Bilik diacritics restorer (3.2M, v1)', how: 'character model' },
   { run: 'azadbilik-restorer-10m', name: 'Azad Bilik diacritics restorer (10.7M)', how: 'character model' },
   { run: 'gemma-3-12b-pt-4bit-korpus-lora-likelihood', name: 'Gemma 3 12B base + LoRA on the train split', how: 'likelihood' },
   { run: 'gemma-3-27b-pt-4bit-likelihood', name: 'Gemma 3 27B base', how: 'likelihood' },

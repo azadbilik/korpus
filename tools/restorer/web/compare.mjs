@@ -18,7 +18,7 @@ const jsonl = (f) => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map(
 const meta = JSON.parse(fs.readFileSync(path.join(dir, 'restorer.json'), 'utf8'));
 const bin = fs.readFileSync(path.join(dir, 'restorer.bin'));
 const r = createRestorer(meta, bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
-const mlx = new Map(jsonl(path.join(B, 'runs/azadbilik-restorer', `${set}.predictions.jsonl`)).map((p) => [p.id, p.output]));
+const mlx = new Map(jsonl(path.join(B, 'runs', process.argv[4] ?? 'azadbilik-restorer', `${set}.predictions.jsonl`)).map((p) => [p.id, p.output]));
 const items = jsonl(path.join(B, `${set}.jsonl`));
 let same = 0, chars = 0;
 const started = Date.now();

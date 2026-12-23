@@ -74,6 +74,8 @@ hf upload azadbilik/korpus data/release . --repo-type dataset \
 
 ## Scoring models
 
+**Spell-checking:** `tools/spell/` builds an Azerbaijani Hunspell dictionary from the train split (187,600 word forms, CC0) and packages it for LibreOffice, Firefox and Thunderbird; see `tools/spell/README.md`.
+
 `node build/leaderboard.mjs` builds the leaderboard Space [azadbilik/leaderboard](https://huggingface.co/spaces/azadbilik/leaderboard) from the score files (`hf upload azadbilik/leaderboard data/release/leaderboard . --repo-type space`).
 
 `benchmark/run-ollama.mjs --model <name>` runs a local model (ollama) on all four benchmark files: one chat request per item, temperature 0, answers held to JSON. Predictions and scores go to `data/release/benchmark/runs/<model>/`. `benchmark/score.py` also gives `constrained_` diacritics scores, which count only the spelling a model picks for each input word.
@@ -95,9 +97,9 @@ echo "Seher seherinde" | python3 tools/restorer/restore.py
 python3 tools/restorer/restore.py --bench data/release/benchmark/diacritics.jsonl > predictions.jsonl
 ```
 
-The 3.2M-parameter model from 2026-12-22 is on Hugging Face as [azadbilik/diacritics-restorer](https://huggingface.co/azadbilik/diacritics-restorer), ready to download and run. It restores 93.4% of the ambiguous words on the first diacritics set (Claude Opus 5.5 97.1%, the best open model tried 69.8%, a word list 83.1%).
+The 3.2M-parameter model is on Hugging Face as [azadbilik/diacritics-restorer](https://huggingface.co/azadbilik/diacritics-restorer), ready to download and run. It restores 93.4% of the ambiguous words on the first diacritics set (Claude Opus 5.5 97.1%, the best open model tried 69.8%, a word list 83.1%) and 74.5% on the hard set. That second version (2026-12-23) went on from the first with hard cases: `python3 tools/restorer/prepare_hard.py` picks the train lines with a word whose right spelling is not the commoner one, and `train.py --init data/restorer/model-v1 --hard 0.3 --steps 8000 --lr 3e-4` mixes them into 30% of each batch (about an hour). It took the hard set from 58.8% to 74.5% of ambiguous words and 25.3% to 46.1% of sentences, close to the restorer with Gemma below, with no language model.
 
-`tools/restorer/web/restorer.js` runs the same model in plain JavaScript, with no libraries: in a browser, a web worker, a browser extension or Node. `python3 tools/restorer/export-web.py` writes its weights (`restorer.bin`, float16, 6.4 MB, and `restorer.json`); `node tools/restorer/web/compare.mjs` checks it against the MLX model (626 of 626 sentences identical). It does about 200 characters a second on one CPU core. It runs the page [azadbilik.org/herfler](https://azadbilik.org/herfler/).
+`tools/restorer/web/restorer.js` runs the same model in plain JavaScript, with no libraries: in a browser, a web worker, a browser extension or Node. `python3 tools/restorer/export-web.py` writes its weights (`restorer.bin`, float16, 6.4 MB, and `restorer.json`); `node tools/restorer/web/compare.mjs [web dir] [set] [run]` checks it against the MLX model (all 930 sentences of both sets identical). It does about 200 characters a second on one CPU core. It runs the page [azadbilik.org/herfler](https://azadbilik.org/herfler/).
 
 `extension/` is a browser extension (Chrome, Edge, Firefox) built on it: right-click or Alt+Shift+A in any text field puts the letters back, offline. See `extension/README.md`.
 
