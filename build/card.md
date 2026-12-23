@@ -139,6 +139,7 @@ Scored on 2026-12-22. Diacritics columns: ambiguous words / whole sentences righ
 | Claude Opus 5.5 | 97.2% | 97.1% / 91.9% | 94.9% | 90.7% / 71.4% |
 | Azad Bilik diacritics restorer (3.2M parameters, trained on this train split) | — | 93.4% / 86.7% | — | 58.8% / 25.3% |
 | The same restorer at 10.7M parameters | — | 90.5% / 84.0% | — | 59.0% / 26.3% |
+| Restorer + Gemma 3 12B (LoRA) choosing between spellings | — | 93.4% / 86.9% | — | 80.3% / 48.0% |
 | gemma3:27b | 74.6% | 69.8% / 25.1% | 68.8% | 48.4% / 3.9% |
 | qwen3:14b | 71.0% | 64.0% / 3.4% | 68.1% | 37.4% / 1.6% |
 | gemma3:12b | 67.2% | 62.0% / 13.6% | 65.0% | 41.9% / 1.6% |
@@ -148,6 +149,7 @@ Scored on 2026-12-22. Diacritics columns: ambiguous words / whole sentences righ
 - **Claude** was run through Claude Code subagents that saw only the items, not through the API with a fixed prompt, so take it as a rough reading. The same model flagged the hard cloze items where more than one option fits; a native speaker then checked the flags and put back the items where only the original fits. Parliament is close to solved for it; literature is where it slips, mostly by turning older spellings into today's («yürəgi» → «ürəyi»).
 - **The open models** ran locally (ollama, `benchmark/run-ollama.mjs` in the GitHub repo): one chat request per item, temperature 0, the answer held to JSON, thinking off. All of them restore diacritics worse than a word list: they change other letters, rewrite words and slip into Cyrillic. Scoring only the spelling they pick for each word (`constrained_ambiguous_word_accuracy` in `score.py`) lifts them by 1 to 10 points and leaves the order the same.
 - **The restorer** is a small character-level transformer trained in about an hour and a half on a laptop, on this dataset's train split with the letters stripped (`tools/restorer/` in the GitHub repo; the model itself is [azadbilik/diacritics-restorer](https://huggingface.co/azadbilik/diacritics-restorer)). It can only add marks to e i o u s c g, so it never changes anything else. On the first set it beats every open model and the word list, with parliament nearly solved (98.4% of ambiguous words) and literature behind (88.0%). On the hard set, whose words are chosen so the commoner spelling is wrong, it leans to the commoner spelling. A version three times the size (6 layers, 384 wide, 20,000 steps, about four and a half hours) got 99.5% of the letters right on held-out training text but scored worse on the first set and the same on the hard one, so the small model stays the published one.
+- **Restorer + Gemma:** the restorer puts the letters back, then the fine-tuned Gemma 3 12B from the likelihood table below chooses between the real spellings of each ambiguous word (two or more spellings in the train split, as the benchmark defines them) by the likelihood of the whole sentence, left to right (`tools/hybrid/` in the GitHub repo). The restorer's spelling stays unless another wins by more than 2 nats. That margin was picked from 0, 1, 2 and 4 on these same sets, so the row flatters it a little; with no margin it scores 91.3% / 86.1% and 80.3% / 49.3%. It lifts the hard set by 21 points and leaves the first set where it was: the restorer knows the common words, the language model knows the sentence. 0.3 to 1.2 seconds a sentence on a laptop.
 - **Thinking on:** qwen3:14b with thinking on, scored on the first 100 items of each set against the same 100 with thinking off: cloze 81% against 75%, hard cloze 76% against 70%; diacritics 20.0% against 73.3% of ambiguous words, hard diacritics 21.3% against 40.4%. Thinking helps it pick the word and hurts restoring it: on 21 of 100 diacritics items it thought until the 8,192-token budget ran out and gave no answer, and its answers rewrote more of the sentence.
 
 #### Cloze by likelihood
@@ -178,6 +180,8 @@ python benchmark/score.py diacritics benchmark/diacritics_hard.jsonl predictions
 ```
 
 Scores come overall and per part (literature, parliament). The script has no dependencies. Do not train on the test split if you report these scores.
+
+All the scores above, and a way to add a model, are on the [leaderboard](https://huggingface.co/spaces/azadbilik/leaderboard).
 
 ## Every row says where it came from
 

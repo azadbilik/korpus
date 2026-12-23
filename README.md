@@ -74,6 +74,8 @@ hf upload azadbilik/korpus data/release . --repo-type dataset \
 
 ## Scoring models
 
+`node build/leaderboard.mjs` builds the leaderboard Space [azadbilik/leaderboard](https://huggingface.co/spaces/azadbilik/leaderboard) from the score files (`hf upload azadbilik/leaderboard data/release/leaderboard . --repo-type space`).
+
 `benchmark/run-ollama.mjs --model <name>` runs a local model (ollama) on all four benchmark files: one chat request per item, temperature 0, answers held to JSON. Predictions and scores go to `data/release/benchmark/runs/<model>/`. `benchmark/score.py` also gives `constrained_` diacritics scores, which count only the spelling a model picks for each input word.
 
 `benchmark/cloze-likelihood.py --model <mlx-community repo>` scores fill-in-the-word without a chat prompt: each option goes into the blank and the model's most likely sentence is its answer (needs `mlx-lm`, e.g. in a venv: `python3 -m venv --system-site-packages data/venv && data/venv/bin/pip install mlx-lm`). Base models score 16 to 25 points higher this way than in chat: Gemma 3 12B 91.0% on the first set, against 67.2%.
@@ -94,6 +96,10 @@ python3 tools/restorer/restore.py --bench data/release/benchmark/diacritics.json
 ```
 
 The 3.2M-parameter model from 2026-12-22 is on Hugging Face as [azadbilik/diacritics-restorer](https://huggingface.co/azadbilik/diacritics-restorer), ready to download and run. It restores 93.4% of the ambiguous words on the first diacritics set (Claude Opus 5.5 97.1%, the best open model tried 69.8%, a word list 83.1%).
+
+`tools/restorer/web/restorer.js` runs the same model in plain JavaScript, with no libraries: in a browser, a web worker, a browser extension or Node. `python3 tools/restorer/export-web.py` writes its weights (`restorer.bin`, float16, 6.4 MB, and `restorer.json`); `node tools/restorer/web/compare.mjs` checks it against the MLX model (626 of 626 sentences identical). It does about 200 characters a second on one CPU core. It runs the page [azadbilik.org/herfler](https://azadbilik.org/herfler/).
+
+`tools/hybrid/` adds a language model for the words the restorer can't settle: `node tools/hybrid/spellings.mjs` lists the word forms with more than one real spelling in the train split, and `tools/hybrid/rescore.py` lets the fine-tuned Gemma 3 12B (see Scoring models) choose between them by sentence likelihood. On the hard diacritics set that takes ambiguous words from 58.8% to 80.3% and whole sentences from 25.3% to 48.0%, with the first set unchanged (93.4%).
 
 ## Licence
 
