@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """An Azerbaijani spell-checking dictionary for Hunspell (LibreOffice, Firefox, Thunderbird, most
-Linux apps, macOS), built from the corpus's train split. Python 3.8+, no dependencies.
+Linux apps), built from the corpus's train split. Python 3.8+, no dependencies.
 
 Azerbaijani adds suffix after suffix, so the dictionary is the word forms that occur, not stems
 with rules: a form is in if today's text uses it (parliament, laws, sentences: 2+ times in 2+

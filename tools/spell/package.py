@@ -3,7 +3,7 @@
   az_AZ-azadbilik-<v>.oxt       LibreOffice: Tools → Extension Manager → Add
   az-dictionary-<v>.xpi         Firefox and Thunderbird dictionary add-on
   az_AZ-azadbilik-<v>.zip       the two files with a README, for anything else that reads Hunspell
-                                (macOS: copy both into ~/Library/Spelling; Linux: /usr/share/hunspell)
+                                (Linux: /usr/share/hunspell; macOS's own checker does not read them)
 Writes data/spell/dist/.
 
     python3 tools/spell/package.py [--version 2026.12.23]

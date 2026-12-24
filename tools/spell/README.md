@@ -33,6 +33,7 @@ Installing:
   Firefox only installs it once Mozilla has signed it: submit the `.xpi` at addons.mozilla.org's Developer
   Hub as an add-on distributed «on your own» and publish the signed file it gives back (the one on
   azadbilik.org/orfoqrafiya is signed). Thunderbird takes either.
-- **macOS:** copy `az_AZ.dic` and `az_AZ.aff` into `~/Library/Spelling`, then pick Azerbaijani in
-  System Settings → Keyboard → Text Input → Spelling.
+- **macOS:** the system spell checker does not read it. On macOS 26.6.2 the two files in
+  `~/Library/Spelling` are not offered as a language, even after the spelling service restarts. On a
+  Mac use Firefox, Thunderbird or LibreOffice.
 - **Linux:** copy both into `/usr/share/hunspell`.
