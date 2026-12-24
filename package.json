@@ -9,9 +9,13 @@
     "donations": "node collectors/donations.mjs",
     "build:parliament": "node build/parliament.mjs",
     "build:release": "node build/release.mjs",
-    "test": "node --test build/"
+    "test": "node --test build/",
+    "bench:claude": "node benchmark/run-claude.mjs"
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.24.0"
   }
 }
