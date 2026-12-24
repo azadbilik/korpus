@@ -17,6 +17,7 @@ const B = path.join(ROOT, 'data/release/benchmark');
 const OUT = path.join(ROOT, 'data/release/leaderboard');
 
 const ENTRIES = [
+  { run: 'claude-opus-5-6-subagents', name: 'Claude Opus 5.6', how: 'chat', note: 'Claude Code subagents that saw only the items; a rough reading' },
   { run: ['claude-opus-5-5-claude-code-subagents', 'claude-opus-5-5-hard-subagents'], name: 'Claude Opus 5.5', how: 'chat', note: 'Claude Code subagents that saw only the items; a rough reading' },
   { run: 'azadbilik-restorer-gemma-3-12b-lora-m2', name: 'Azad Bilik restorer + Gemma 3 12B (LoRA)', how: 'restorer, then likelihood', note: 'margin picked on these sets', url: 'https://github.com/azadbilik/korpus/tree/main/tools/hybrid' },
   { run: 'azadbilik-restorer-v4', name: 'Azad Bilik diacritics restorer (10.7M, v3)', how: 'character model', url: 'https://huggingface.co/azadbilik/diacritics-restorer' },
