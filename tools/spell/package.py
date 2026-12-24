@@ -49,7 +49,7 @@ XCU = """<?xml version="1.0" encoding="UTF-8"?>
       <node oor:name="HunSpellDic_az_AZ_azadbilik" oor:op="fuse">
         <prop oor:name="Locations" oor:type="oor:string-list"><value>%origin%/az_AZ.aff %origin%/az_AZ.dic</value></prop>
         <prop oor:name="Format" oor:type="xs:string"><value>DICT_SPELL</value></prop>
-        <prop oor:name="Locales" oor:type="oor:string-list"><value>az-AZ</value></prop>
+        <prop oor:name="Locales" oor:type="oor:string-list"><value>az-AZ az-Latn-AZ</value></prop>
       </node>
     </node>
   </node>
