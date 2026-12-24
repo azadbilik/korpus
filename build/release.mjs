@@ -12,6 +12,7 @@
  *
  * Then upload data/release/ to Hugging Face (see README). Nothing here uploads.
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -154,8 +155,33 @@ const base = {
   hDictionary: scoreOf('diacritics', 'diacritics_hard', 'dictionary'),
 };
 
+// The files that go up (the rest of data/release/ is kept beside them for checking)
+const upload = ['README.md', 'literature/README.md', 'literature/train.jsonl', 'literature/test.jsonl', 'literature/translations.jsonl',
+  'literature/authors.jsonl', 'parliament/train.jsonl', 'parliament/test.jsonl',
+  'benchmark/cloze.jsonl', 'benchmark/diacritics.jsonl', 'benchmark/cloze_hard.jsonl', 'benchmark/diacritics_hard.jsonl',
+  'benchmark/score.py', ...(laws.length ? ['laws/train.jsonl', 'laws/test.jsonl'] : []), ...(donations.length ? ['donations/train.jsonl', 'donations/test.jsonl'] : []),
+  ...(sentences.length ? ['sentences/train.jsonl'] : [])];
+
+// The release date is the day the data last changed, not the day of the build: a rebuild that only
+// changes the card (a new benchmark row) keeps the date. data/release/release.json remembers the
+// date and a hash of the data files; the card (README.md) is not part of the hash.
+function sha256(file) {
+  const h = crypto.createHash('sha256');
+  const fd = fs.openSync(file, 'r');
+  const buf = Buffer.allocUnsafe(1 << 22);
+  for (let n; (n = fs.readSync(fd, buf, 0, buf.length, null)) > 0;) h.update(buf.subarray(0, n));
+  fs.closeSync(fd);
+  return h.digest('hex');
+}
+const dataHash = crypto.createHash('sha256')
+  .update(upload.filter((f) => f !== 'README.md').map((f) => `${f} ${sha256(path.join(REL, f))}\n`).join('')).digest('hex');
+const stampFile = path.join(REL, 'release.json');
+const stamp = fs.existsSync(stampFile) ? JSON.parse(fs.readFileSync(stampFile, 'utf8')) : null;
+const releaseDate = stamp?.hash === dataHash ? stamp.date : new Date().toISOString().slice(0, 10);
+fs.writeFileSync(stampFile, JSON.stringify({ date: releaseDate, hash: dataHash }, null, '\t') + '\n');
+
 const vars = {
-  date: new Date().toISOString().slice(0, 10),
+  date: releaseDate,
   sizeCategory: totalRows < 100_000 ? '10K<n<100K' : '100K<n<1M',
   totalRows: fmt(totalRows),
   totalWords: fmt(totalWords),
@@ -237,12 +263,6 @@ card = card.replace(/\{\{(\w+)\}\}/g, (_, k) => {
 });
 fs.writeFileSync(path.join(REL, 'README.md'), card);
 
-// Not for upload: kept beside the release for checking
-const upload = ['README.md', 'literature/README.md', 'literature/train.jsonl', 'literature/test.jsonl', 'literature/translations.jsonl',
-  'literature/authors.jsonl', 'parliament/train.jsonl', 'parliament/test.jsonl',
-  'benchmark/cloze.jsonl', 'benchmark/diacritics.jsonl', 'benchmark/cloze_hard.jsonl', 'benchmark/diacritics_hard.jsonl',
-  'benchmark/score.py', ...(laws.length ? ['laws/train.jsonl', 'laws/test.jsonl'] : []), ...(donations.length ? ['donations/train.jsonl', 'donations/test.jsonl'] : []),
-  ...(sentences.length ? ['sentences/train.jsonl'] : [])];
 let bytes = 0;
 for (const f of upload) bytes += fs.statSync(path.join(REL, f)).size;
 console.log(`release ${vars.date}: ${vars.totalRows} documents, ${vars.totalWords} words, ${(bytes / 1e6).toFixed(0)} MB to upload`);
