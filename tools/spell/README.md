@@ -30,6 +30,9 @@ Installing:
 - **LibreOffice:** Tools → Extension Manager → Add → the `.oxt`; then set the text language to
   Azerbaijani.
 - **Firefox, Thunderbird:** open the `.xpi`; then right-click a text field → Languages → Azerbaijani.
+  Firefox only installs it once Mozilla has signed it: submit the `.xpi` at addons.mozilla.org's Developer
+  Hub as an add-on distributed «on your own» and publish the signed file it gives back (the one on
+  azadbilik.org/orfoqrafiya is signed). Thunderbird takes either.
 - **macOS:** copy `az_AZ.dic` and `az_AZ.aff` into `~/Library/Spelling`, then pick Azerbaijani in
   System Settings → Keyboard → Text Input → Spelling.
 - **Linux:** copy both into `/usr/share/hunspell`.
