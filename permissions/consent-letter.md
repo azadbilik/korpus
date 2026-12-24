@@ -5,7 +5,6 @@ A draft of the letter that asks an author, or an author's heirs, for an open lic
 Before the first one goes out:
 
 - Have a lawyer read it against Azerbaijan's copyright law. This draft has not been checked by one.
-- Confirm the lines marked «yoxla» below: they state things about the project that only you know.
 - Send the consent as a page to sign, or ask for a reply by email that repeats its text. A «yes, fine» is not enough: the register needs written consent that names the licence.
 
 When a signed consent comes back, add a row to `register.csv`: the licence they chose, the date on the consent, the scope they wrote, the credit line for CC BY, and where the document is kept. The document itself stays out of this repository.
@@ -43,7 +42,7 @@ Kommersiya istifadəsini və ya süni intellekt üçün istifadəni qadağan ed�
 
 İcazəni bütün əsərlərə və ya onların bir hissəsinə verə bilərsiniz (məsələn, yalnız müəyyən kitablara və ya müəyyən ilə qədər yazılanlara).
 
-[yoxla: Bu icazə üçün ödəniş təklif etmirik.]
+Bu icazə üçün ödəniş təklif etmirik.
 
 İcazə verməmək tam sizin hüququnuzdur və bunun üçün səbəb göstərmək lazım deyil.
 
@@ -51,7 +50,8 @@ Razısınızsa, aşağıdakı icazə mətnini doldurub imzalayın və mənə gö
 
 Hörmətlə,
 [ad, soyad]
-[yoxla: əlaqə üçün ünvan]
+Azad Bilik layihəsi
+hello@azadbilik.org
 
 ## Consent
 
