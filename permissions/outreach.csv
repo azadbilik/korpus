@@ -1,7 +1,7 @@
 rank,id,name,born,died,contact,works,cumulative_share
 1,author-zelimxan-yaqub,Zəlimxan Yaqub,1950,2016,heirs,2672,9.7%
 2,author-huseyn-kurdoglu,Hüseyn Kürdoğlu,1934,2003,heirs,1486,15.1%
-3,author-vaqif-aslan,Vaqif Aslan,1950,,"author, believed living",785,17.9%
+3,author-vaqif-aslan,Vaqif Aslan,1950,,"author: living, checked 2026",785,17.9%
 4,author-refiq-zeka-xendan,Rəfiq Zəka Xəndan,1939,1999,heirs,744,20.6%
 5,author-elibala-hacizade,Əlibala Hacızadə,1935,2009,heirs,643,23.0%
 6,author-elcin,Elçin,1943,2025,heirs,639,25.3%
@@ -9,9 +9,9 @@ rank,id,name,born,died,contact,works,cumulative_share
 8,author-qulamrza-sebri-tebrizi,Qulamrza Səbri Təbrizi,1934,2020,heirs,550,29.6%
 9,author-fikret-sadiq,Fikrət Sadıq,1930,2016,heirs,542,31.6%
 10,author-asiq-semsir,Aşıq Şəmşir,1893,1980,heirs,525,33.5%
-11,author-firuze-memmedli,Firuzə Məmmədli,1940,,"author, believed living",508,35.3%
+11,author-firuze-memmedli,Firuzə Məmmədli,1940,,"author: living, checked 2026",508,35.3%
 12,author-suleyman-rustem,Süleyman Rüstəm,1906,1989,heirs,505,37.1%
-13,author-vahid-eziz,Vahid Əziz,1945,,"author, believed living",427,38.7%
+13,author-vahid-eziz,Vahid Əziz,1945,,"author: living, checked 2026",427,38.7%
 14,author-vurgun,Səməd Vurğun,1906,1956,heirs,401,40.1%
 15,author-vaqif-semedoglu,Vaqif Səmədoğlu,1939,2015,heirs,390,41.6%
 16,author-musa-yaqub,Musa Yaqub,1937,2021,heirs,364,42.9%
@@ -28,12 +28,12 @@ rank,id,name,born,died,contact,works,cumulative_share
 27,author-sohrab-tahir,Söhrab Tahir,1926,2016,heirs,288,55.7%
 28,author-tofiq-mutellibov,Tofiq Mütəllibov,1929,1992,heirs,287,56.7%
 29,author-nusret-kesemenli,Nüsrət Kəsəmənli,,2003,heirs,285,57.7%
-30,author-sabir-rustemxanli,Sabir Rüstəmxanlı,1946,,"author, believed living",284,58.8%
+30,author-sabir-rustemxanli,Sabir Rüstəmxanlı,1946,,"author: living, checked 2026",284,58.8%
 31,author-nebi-xezri,Nəbi Xəzri,1924,2007,heirs,279,59.8%
 32,author-huseyn-arif,Hüseyn Arif,1924,1992,heirs,273,60.8%
-33,author-ramiz-rovsen,Ramiz Rövşən,1946,,"author, believed living",269,61.8%
+33,author-ramiz-rovsen,Ramiz Rövşən,1946,,"author: living, checked 2026",269,61.8%
 34,author-mirvarid-dilbazi,Mirvarid Dilbazi,1912,2001,heirs,267,62.7%
-35,author-vaqif-bayatli-oder,Vaqif Bayatlı Odər,1948,,"author, believed living",262,63.7%
+35,author-vaqif-bayatli-oder,Vaqif Bayatlı Odər,1948,,"author: living, checked 2026",262,63.7%
 36,author-fikret-qoca,Fikrət Qoca,1935,2021,heirs,260,64.6%
 37,author-xelil-rza,Xəlil Rza Ulutürk,1932,1994,heirs,254,65.5%
 38,author-memmed-ismayil,Məmməd İsmayıl,1939,2025,heirs,252,66.5%
@@ -42,13 +42,13 @@ rank,id,name,born,died,contact,works,cumulative_share
 41,author-memmed-rahim,Məmməd Rahim,1907,1977,heirs,238,69.1%
 42,author-miskin-veli,Miskin Vəli,1894,1995,heirs,229,69.9%
 43,author-bextiyar-vahabzade,Bəxtiyar Vahabzadə,1925,2009,heirs,222,70.7%
-44,author-afaq-mesud,Afaq Məsud,1957,,"author, believed living",219,71.5%
+44,author-afaq-mesud,Afaq Məsud,1957,,"author: living, checked 2026",219,71.5%
 45,author-movlud-suleymanli,Mövlud Süleymanlı,1943,2024,heirs,213,72.3%
 46,author-islam-seferli,İslam Səfərli,1923,1974,heirs,197,73.0%
 47,author-qasim-qasimzade,Qasım Qasımzadə,1923,1993,heirs,195,73.7%
 48,author-sehriyar,Məhəmmədhüseyn Şəhriyar,1906,1988,heirs,194,74.4%
 49,author-resul-rza,Rəsul Rza,1910,1981,heirs,193,75.1%
-50,author-resad-mecid,Rəşad Məcid,1964,,"author, believed living",187,75.8%
+50,author-resad-mecid,Rəşad Məcid,1964,,"author: living, checked 2026",187,75.8%
 51,author-sahmar-ekberzade,Şahmar Əkbərzadə,1941,2000,heirs,187,76.5%
 52,author-tofiq-bayram,Tofiq Bayram,1934,1991,heirs,184,77.2%
 53,author-cabir-novruz,Cabir Novruz,1933,2002,heirs,176,77.8%
@@ -62,27 +62,27 @@ rank,id,name,born,died,contact,works,cumulative_share
 61,author-ehmed-cemil,Əhməd Cəmil,1913,1977,heirs,152,82.5%
 62,author-isa-ismayilzade,İsa İsmayılzadə,1941,1997,heirs,147,83.0%
 63,author-medine-gulgun,Mədinə Gülgün,1926,1991,heirs,145,83.5%
-64,author-serif-agayar,Şərif Ağayar,1976,,"author, believed living",144,84.1%
+64,author-serif-agayar,Şərif Ağayar,1976,,"author: living, checked 2026",144,84.1%
 65,author-abay-dagli,Abay Dağlı,1906,1975,heirs,139,84.6%
 66,author-hekime-billuri,Həkimə Billuri,1926,2000,heirs,138,85.1%
 67,author-ismayil-sixli,İsmayıl Şıxlı,1919,1995,heirs,134,85.6%
-68,author-kerim-mesrutechi-sonmez,Kərim Məşrutəçi Sönməz,1928,,author or heirs: check,131,86.0%
+68,author-kerim-mesrutechi-sonmez,Kərim Məşrutəçi Sönməz,1928,,"author: living, checked 2026",131,86.0%
 69,author-elekber-salahzade,Ələkbər Salahzadə,1941,2013,heirs,130,86.5%
 70,author-cingiz-elioglu,Çingiz Əlioğlu,1944,2026,heirs,127,87.0%
 71,author-zeynal-cabbarzade,Zeynal Cabbarzadə,1920,1977,heirs,124,87.4%
 72,author-zeynal-xelil,Zeynal Xəlil,1914,1973,heirs,123,87.9%
 73,author-balas-azeroglu,Balaş Azəroğlu,1921,2011,heirs,113,88.3%
 74,author-hebib-sahir,Həbib Sahir,1895,1985,heirs,111,88.7%
-75,author-anar,Anar,1938,,"author, believed living",104,89.1%
+75,author-anar,Anar,1938,,"author: living, checked 2026",104,89.1%
 76,author-ilyas-efendiyev,İlyas Əfəndiyev,1914,1996,heirs,103,89.4%
-77,author-salam-sarvan,Salam Sarvan,1966,,"author, believed living",103,89.8%
+77,author-salam-sarvan,Salam Sarvan,1966,,"author: living, checked 2026",103,89.8%
 78,author-cefer-remzi,Cəfər Rəmzi,1905,1996,heirs,97,90.2%
 79,author-suleyman-rehimov,Süleyman Rəhimov,1900,1983,heirs,97,90.5%
 80,author-eziza-ceferzade,Əzizə Cəfərzadə,1921,2003,heirs,93,90.8%
 81,author-cingiz-huseynov,Çingiz Hüseynov,1929,2024,heirs,91,91.2%
 82,author-elekber-ziyatay,Ələkbər Ziyatay,1913,1982,heirs,89,91.5%
 83,author-sixeli-qurbanov,Şıxəli Qurbanov,1925,1967,heirs,87,91.8%
-84,author-qesem-necefzade,Qəşəm Nəcəfzadə,1959,,"author, believed living",85,92.1%
+84,author-qesem-necefzade,Qəşəm Nəcəfzadə,1959,,"author: living, checked 2026",85,92.1%
 85,author-mehdi-huseyn,Mehdi Hüseyn,1909,1965,heirs,80,92.4%
 86,author-huseyn-abbaszade,Hüseyn Abbaszadə,1922,2007,heirs,76,92.7%
 87,author-sefiqe-efendizade,Şəfiqə Əfəndizadə,1883,1959,heirs,72,93.0%
@@ -93,34 +93,34 @@ rank,id,name,born,died,contact,works,cumulative_share
 92,author-cefer-xendan,Cəfər Xəndan,1911,1961,heirs,55,94.1%
 93,author-huseyn-ibrahimov,Hüseyn İbrahimov,1919,2008,heirs,53,94.2%
 94,author-sabit-rehman,Sabit Rəhman,1910,1970,heirs,52,94.4%
-95,author-vuqar-ehmed,Vüqar Əhməd,1963,,"author, believed living",51,94.6%
+95,author-vuqar-ehmed,Vüqar Əhməd,1963,,"author: living, checked 2026",51,94.6%
 96,author-asiq-nabat,Aşıq Nabat,1914,1973,heirs,45,94.8%
 97,author-cemil-elibeyov,Cəmil Əlibəyov,1927,2014,heirs,43,94.9%
-98,author-ali-emirli,Əli Əmirli,1948,,"author, believed living",42,95.1%
-99,author-sevinc-nuruqizi,Sevinc Nuruqızı,1964,,"author, believed living",42,95.2%
+98,author-ali-emirli,Əli Əmirli,1948,,"author: living, checked 2026",42,95.1%
+99,author-sevinc-nuruqizi,Sevinc Nuruqızı,1964,,"author: living, checked 2026",42,95.2%
 100,author-eyyub-abbasov,Əyyub Abbasov,1905,1957,heirs,40,95.4%
 101,author-hesen-seyidbeyli,Həsən Seyidbəyli,1920,1980,heirs,40,95.5%
-102,author-firuz-mustafa,Firuz Mustafa,1952,,"author, believed living",39,95.7%
+102,author-firuz-mustafa,Firuz Mustafa,1952,,"author: living, checked 2026",39,95.7%
 103,author-suleyman-veliyev,Süleyman Vəliyev,1916,1996,heirs,39,95.8%
-104,author-selim-babullaoglu,Səlim Babullaoğlu,1972,,"author, believed living",36,95.9%
+104,author-selim-babullaoglu,Səlim Babullaoğlu,1972,,"author: living, checked 2026",36,95.9%
 105,author-banin,Banin (Ümmülbanu),1905,1992,heirs,34,96.1%
-106,author-kamal-abdulla,Kamal Abdulla,1950,,"author, believed living",33,96.2%
+106,author-kamal-abdulla,Kamal Abdulla,1950,,"author: living, checked 2026",33,96.2%
 107,author-mirze-ibrahimov,Mirzə İbrahimov,1911,1993,heirs,33,96.3%
 108,author-asiq-huseyn-cavan,Aşıq Hüseyn Cavan,1916,1985,heirs,32,96.4%
 109,author-eldar-baxis,Eldar Baxış,1947,1996,heirs,31,96.5%
-110,author-zahid-xelil,Zahid Xəlil,1942,,"author, believed living",31,96.7%
+110,author-zahid-xelil,Zahid Xəlil,1942,,"author: living, checked 2026",31,96.7%
 111,author-mikayil-refili,Mikayıl Rəfili,1905,1958,heirs,30,96.8%
 112,author-sabir-ehmedli,Sabir Əhmədli,1930,2009,heirs,29,96.9%
 113,author-seyfeddin-dagli,Seyfəddin Dağlı,1921,1983,heirs,29,97.0%
-114,author-eli-rza-xelefli,Əli Rza Xələfli,1953,,"author, believed living",28,97.1%
+114,author-eli-rza-xelefli,Əli Rza Xələfli,1953,,"author: living, checked 2026",28,97.1%
 115,author-isa-huseynov,İsa Hüseynov (Muğanna),1928,2014,heirs,28,97.2%
 116,author-salam-qedirzade,Salam Qədirzadə,1923,1987,heirs,28,97.3%
-117,author-seyran-sexavet,Seyran Səxavət,1946,,"author, believed living",28,97.4%
+117,author-seyran-sexavet,Seyran Səxavət,1946,,"author: living, checked 2026",28,97.4%
 118,author-adil-babayev,Adil Babayev,1925,1977,heirs,26,97.5%
 119,author-ferman-kerimzade,Fərman Kərimzadə,1937,1989,heirs,24,97.6%
 120,author-mirzaga-novruz,Mirzağa Novruz,1890,1969,heirs,22,97.6%
 121,author-muxtar-fail,Muxtar Fail,1903,1973,heirs,21,97.7%
-122,author-ekrem-eylisli,Əkrəm Əylisli,1937,,"author, believed living",20,97.8%
+122,author-ekrem-eylisli,Əkrəm Əylisli,1937,,"author: living, checked 2026",20,97.8%
 123,author-manaf-suleymanov,Manaf Süleymanov,1912,2001,heirs,20,97.9%
 124,author-sehend,Səhənd,1926,1979,heirs,20,97.9%
 125,author-boyukaga-faiq,Böyükağa Faiq,1926,1983,heirs,18,98.0%
@@ -134,29 +134,29 @@ rank,id,name,born,died,contact,works,cumulative_share
 133,author-hebib-balasadiq-oglu,Həbib Balasadıq oğlu,1907,,author or heirs: check,15,98.5%
 134,author-agaemi-eliyev,Ağaəmi Əliyev,1916,,author or heirs: check,12,98.5%
 135,author-cemsid-emirov,Cəmşid Əmirov,1918,1982,heirs,12,98.6%
-136,author-mecid-mecruh,Məcid Məcruh,,,author or heirs: check,12,98.6%
+136,author-mecid-mecruh,Məcid Məcruh,,,"heirs: died, year not found",12,98.6%
 137,author-tofiq-mahmud,Tofiq Mahmud,1931,1997,heirs,12,98.6%
 138,author-ceyhun-hacibeyli,Ceyhun Hacıbəyli,1891,1962,heirs,11,98.7%
 139,author-enver-memmedxanli,Ənvər Məmmədxanlı,1913,1990,heirs,11,98.7%
-140,author-hemid-arzulu,Həmid Arzulu,1937,,"author, believed living",11,98.8%
+140,author-hemid-arzulu,Həmid Arzulu,1937,,author or heirs: check,11,98.8%
 141,author-adil-zahirov,Adil Zahirov,1923,,author or heirs: check,10,98.8%
 142,author-agamehdi-ezimov,Ağamehdi Əzimov,1924,,author or heirs: check,10,98.8%
 143,author-enver-agaverdi-oglu,Ənvər Ağaverdi oğlu,1926,1981,heirs,10,98.9%
 144,author-isi-melikzade,İsi Məlikzadə,1934,1995,heirs,10,98.9%
 145,author-babakisi-sarayi,Babakişi Sarayi,1909,1985,heirs,9,98.9%
 146,author-ehmed-rumlu,Əhməd Rumlu,1902,1982,heirs,9,99.0%
-147,author-elcin-huseynbeyli,Elçin Hüseynbəyli,1961,,"author, believed living",9,99.0%
+147,author-elcin-huseynbeyli,Elçin Hüseynbəyli,1961,,"author: living, checked 2026",9,99.0%
 148,author-elibala-zahir,Əlibala Zahir,1927,1982,heirs,9,99.0%
 149,author-genceli-sabahi,Gəncəli Sabahi,1906,1990,heirs,9,99.1%
 150,author-imran-qasimov,İmran Qasımov,1918,1981,heirs,9,99.1%
 151,author-adil-quliyev,Adil Quliyev,1932,,author or heirs: check,8,99.1%
 152,author-mehemmedeli-sail,Məhəmmədəli Sail,1919,1983,heirs,8,99.2%
 153,author-mikayil-rzaquluzade,Mikayıl Rzaquluzadə,1905,1984,heirs,8,99.2%
-154,author-qulam-feyzullayev,Qulam Feyzullayev,1920,,author or heirs: check,8,99.2%
+154,author-qulam-feyzullayev,Qulam Feyzullayev,1920,,"heirs: died, year not found",8,99.2%
 155,author-sefa-nebiyev,Səfa Nəbiyev,1916,1960,heirs,8,99.3%
 156,author-ebaselt-rizayi,Əbasəlt Rizayi,1901,,author or heirs: check,7,99.3%
-157,author-elisa-nicat,Əlisa Nicat,1936,,"author, believed living",7,99.3%
-158,author-faiq-balabeyli,Faiq Balabəyli,1964,,"author, believed living",7,99.3%
+157,author-elisa-nicat,Əlisa Nicat,1936,,"author: living, checked 2026",7,99.3%
+158,author-faiq-balabeyli,Faiq Balabəyli,1964,,"author: living, checked 2026",7,99.3%
 159,author-mirebdulmuin-niyazi,Mirəbdülmüin Niyazi,1897,1967,heirs,7,99.4%
 160,author-zeki-kazimzade,Zəki Kazımzadə,1908,1986,heirs,7,99.4%
 161,author-cabbar-mecnunbeyov,Cabbar Məcnunbəyov,1912,1967,heirs,6,99.4%
@@ -166,12 +166,12 @@ rank,id,name,born,died,contact,works,cumulative_share
 165,author-zeki-axundov,Zəki Axundov,1916,,author or heirs: check,6,99.5%
 166,author-aqsin-babayev,Aqşin Babayev,1936,2020,heirs,5,99.5%
 167,author-eleviyye-babayeva,Ələviyyə Babayeva,1921,2014,heirs,5,99.5%
-168,author-etimad-baskecid,Etimad Başkeçid,1966,,"author, believed living",5,99.5%
+168,author-etimad-baskecid,Etimad Başkeçid,1966,,"author: living, checked 2026",5,99.5%
 169,author-ikram-zeynalov,İkram Zeynalov,1924,,author or heirs: check,5,99.6%
-170,author-tamilla-sefeq,Tamilla Şəfəq,1940,,author or heirs: check,5,99.6%
+170,author-tamilla-sefeq,Tamilla Şəfəq,1940,,"author: living in 2019, check",5,99.6%
 171,author-eyqan-salahov,Eyqan Salahov,1907,,author or heirs: check,4,99.6%
 172,author-ismayil-amil,İsmayıl Amil,1908,1982,heirs,4,99.6%
-173,author-qeni-huseynov,Qəni Hüseynov,1918,,author or heirs: check,4,99.6%
+173,author-qeni-huseynov,Qəni Hüseynov,1918,2008,heirs,4,99.6%
 174,author-soltan-necefov,Soltan Nəcəfov,1911,1981,heirs,4,99.6%
 175,author-dadas-vasif,Dadaş Vasif,1880,1960,heirs,3,99.7%
 176,author-eliheyder-regbet,Əliheydər Rəğbət,1923,1974,heirs,3,99.7%
@@ -184,7 +184,7 @@ rank,id,name,born,died,contact,works,cumulative_share
 183,author-rafiq-tagi,Rafiq Tağı,1950,2011,heirs,3,99.7%
 184,author-vidadi-babanli,Vidadi Babanlı,1927,2025,heirs,3,99.7%
 185,author-agaserif,Ağaşərif,1886,1959,heirs,2,99.8%
-186,author-aqil-abbas,Aqil Abbas,1953,,"author, believed living",2,99.8%
+186,author-aqil-abbas,Aqil Abbas,1953,,"author: living, checked 2026",2,99.8%
 187,author-baba-cebrayilov,Baba Cəbrayılov,1890,1969,heirs,2,99.8%
 188,author-bayram-bayramov,Bayram Bayramov,1918,1994,heirs,2,99.8%
 189,author-boyukaga-qasimzade,Böyükağa Qasımzadə,1916,1957,heirs,2,99.8%
@@ -193,7 +193,7 @@ rank,id,name,born,died,contact,works,cumulative_share
 192,author-eli-fehmi,Əli Fəhmi,1919,1975,heirs,2,99.8%
 193,author-eli-huseynzade,Əli Hüseynzadə,1906,1982,heirs,2,99.8%
 194,author-eliabbas-zaki,Əliabbas Zaki,1922,,author or heirs: check,2,99.8%
-195,author-eliheyder-qenber,Əliheydər Qənbər,1918,,author or heirs: check,2,99.8%
+195,author-eliheyder-qenber,Əliheydər Qənbər,1918,1991,heirs,2,99.8%
 196,author-esger-heybetov,Əsgər Heybətov,1917,,author or heirs: check,2,99.8%
 197,author-hacibala-sarayli,Hacıbala Saraylı,1911,,author or heirs: check,2,99.8%
 198,author-hesen-qasimov,Həsən Qasımov,1912,1977,heirs,2,99.9%
@@ -206,23 +206,23 @@ rank,id,name,born,died,contact,works,cumulative_share
 205,author-sadiq-huseynov,Sadıq Hüseynov,1905,1982,heirs,2,99.9%
 206,author-sixeli-tuti,Şıxəli Tuti,1881,1965,heirs,2,99.9%
 207,author-suleyman-rustemov,Süleyman Rüstəmov,1929,1975,heirs,2,99.9%
-208,author-xanimana-abasova,Xanımana Abasova,1936,,"author, believed living",2,99.9%
+208,author-xanimana-abasova,Xanımana Abasova,1936,,author or heirs: check,2,99.9%
 209,author-xedice-hesenova,Xədicə Həsənova,1923,,author or heirs: check,2,99.9%
 210,author-yehya-suleymanov,Yəhya Süleymanov,1921,1976,heirs,2,99.9%
 211,author-eli-mecidov,Əli Məcidov,1890,1973,heirs,1,99.9%
 212,author-eli-yavuz,Əli Yavuz,1907,,author or heirs: check,1,99.9%
 213,author-eliekber-haki,Əliəkbər Haki,1880,1961,heirs,1,99.9%
 214,author-ezizaga-kerimov,Əzizağa Kərimov,1937,1984,heirs,1,100.0%
-215,author-hokume-eliyeva,Hökümə Əliyeva,1938,,"author, believed living",1,100.0%
-216,author-kenan-haci,Kənan Hacı,1975,,"author, believed living",1,100.0%
+215,author-hokume-eliyeva,Hökümə Əliyeva,1938,,author or heirs: check,1,100.0%
+216,author-kenan-haci,Kənan Hacı,1975,,"author: living, checked 2026",1,100.0%
 217,author-mehdi-seyidzade,Mehdi Seyidzadə,1907,1976,heirs,1,100.0%
 218,author-memmedaga-suai,Məmmədağa Şüai,1909,1979,heirs,1,100.0%
 219,author-mirkazim-melikzade,Mirkazım Məlikzadə,1910,1982,heirs,1,100.0%
 220,author-musa-selami,Musa Səlami,1896,1959,heirs,1,100.0%
 221,author-mutellib-akifi,Mütəllib Akifi,1902,,author or heirs: check,1,100.0%
 222,author-nurengiz-gun,Nurəngiz Gün,1938,2014,heirs,1,100.0%
-223,author-qesem-isabeyli,Qəşəm İsabəyli,1948,,"author, believed living",1,100.0%
+223,author-qesem-isabeyli,Qəşəm İsabəyli,1948,,"author: living, checked 2026",1,100.0%
 224,author-rustem-ibrahimbeyov,Rüstəm İbrahimbəyov,1939,2022,heirs,1,100.0%
 225,author-semed-behrengi,Səməd Behrəngi,1939,1968,heirs,1,100.0%
-226,author-seyyad-aran,Səyyad Aran,1952,,"author, believed living",1,100.0%
+226,author-seyyad-aran,Səyyad Aran,1952,,"author: living, checked 2026",1,100.0%
 227,author-zerbeli-hafiz,Zərbəli Hafiz,1908,1979,heirs,1,100.0%
