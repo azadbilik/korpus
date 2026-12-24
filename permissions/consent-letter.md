@@ -9,6 +9,29 @@ Before the first one goes out:
 
 When a signed consent comes back, add a row to `register.csv`: the licence they chose, the date on the consent, the scope they wrote, the credit line for CC BY, and where the document is kept. The document itself stays out of this repository.
 
+## Cover note
+
+For when the letter goes through an institution (a museum, the Writers' Union) and not straight to the author or heirs. Send it with the letter and the consent attached. It asks the institution to pass the letter on, not to hand over anyone's contact details.
+
+**Mövzu:** Məktubun çatdırılması barədə xahiş
+
+Hörmətli [qurumun adı] rəhbərliyi,
+
+Mənim adım [ad, soyad], Azad Bilik layihəsini təmsil edirəm ([azadbilik.org](https://azadbilik.org)). Layihə Azərbaycan dilində açıq mətn korpusu hazırlayır: hər kəsin pulsuz istifadə edə bildiyi mətnlər toplusu.
+
+*Vərəsə üçün:* [Müəllifin adı] əsərlərini korpusa daxil etmək üçün vərəsələrinin yazılı icazəsi lazımdır, lakin onlarla əlaqə saxlamaq imkanımız yoxdur. Xahiş edirik, əlavə olunan məktubu vərəsələrə çatdırasınız və ya kimə müraciət etməli olduğumuzu bildirəsiniz.
+
+*Müəllif üçün:* [Müəllifin adı] əsərlərini korpusa daxil etmək üçün müəllifin yazılı icazəsi lazımdır, lakin onunla əlaqə saxlamaq imkanımız yoxdur. Xahiş edirik, əlavə olunan məktubu müəllifə çatdırasınız.
+
+Heç kimin əlaqə məlumatlarını bizə verməyiniz lazım deyil: məktubu ötürməyiniz kifayətdir.
+
+Əvvəlcədən təşəkkür edirik.
+
+Hörmətlə,
+[ad, soyad]
+Azad Bilik layihəsi
+hello@azadbilik.org
+
 ## Letter
 
 **Mövzu:** Əsərlərin açıq lisenziya ilə yayılması üçün icazə xahişi
