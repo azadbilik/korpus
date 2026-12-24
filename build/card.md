@@ -175,8 +175,8 @@ The benchmark is cut from test documents, but a sentence can stand in a train do
 
 | Set | Also in the train split | Parliament items | Literature items |
 |---|---:|---:|---:|
-| Cloze | 178 of 635 | 173 of 424 | 5 of 211 |
-| Diacritics | 220 of 626 | 218 of 419 | 2 of 207 |
+| Cloze | 184 of 635 | 179 of 424 | 5 of 211 |
+| Diacritics | 253 of 626 | 251 of 419 | 2 of 207 |
 | Cloze (hard) | 62 of 781 | 60 of 211 | 2 of 570 |
 | Diacritics (hard) | 5 of 304 | 2 of 16 | 3 of 288 |
 
