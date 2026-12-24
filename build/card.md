@@ -132,12 +132,14 @@ The word-pair baseline scores 0% on the hard cloze by construction, so it is not
 
 ### Models
 
-Scored on 2026-12-22; Claude Opus 5.6 on 2026-12-24. Diacritics columns: ambiguous words / whole sentences right.
+Scored on 2026-12-22; Claude Opus 5.6, Sonnet 5.6 and Haiku 5.5 on 2026-12-24. Diacritics columns: ambiguous words / whole sentences right.
 
 | Model | Cloze | Diacritics | Cloze (hard) | Diacritics (hard) |
 |---|---:|---:|---:|---:|
 | Claude Opus 5.6 | 98.4% | 98.8% / 93.5% | 96.2% | 93.1% / 78.6% |
+| Claude Sonnet 5.6 | 98.3% | 98.3% / 91.5% | 93.7% | 90.7% / 66.8% |
 | Claude Opus 5.5 | 97.2% | 97.1% / 91.9% | 94.9% | 90.7% / 71.4% |
+| Claude Haiku 5.5 | 93.7% | 89.3% / 69.6% | 83.0% | 68.7% / 28.6% |
 | Azad Bilik diacritics restorer, third version (10.7M parameters, trained on this train split) | — | 92.6% / 89.5% | — | 76.9% / 50.0% |
 | The same restorer at 3.2M parameters, second version | — | 93.4% / 89.3% | — | 74.5% / 46.1% |
 | The same restorer at 3.2M parameters, first version | — | 93.4% / 86.7% | — | 58.8% / 25.3% |
