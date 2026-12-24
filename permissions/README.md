@@ -49,7 +49,7 @@ Who to ask first: the candidates left after the public-domain and undetermined r
 
 ### `public-domain-found.csv`
 
-The `public domain` rows of `dates-found.csv` as a list for kitabxana: the author's `slug` there, `name`, `died`, `confidence`, `works` and `source`. Nothing is applied by this file. Setting an author's death year in kitabxana is what puts their texts into the next export, so review each row first, the `medium` ones most of all.
+The `public domain` rows of `dates-found.csv` as a list for kitabxana: the author's `slug` there, `name`, `died`, `confidence`, `works`, `accepted` and `source`. `accepted` is the day the project decided to treat the author as public domain on this evidence; `confidence` still says how strong the evidence is. Nothing is applied by this file: setting an author's death year in kitabxana is what puts their texts into the next export.
 
 ### `consent-letter.md`
 
