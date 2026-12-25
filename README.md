@@ -2,13 +2,13 @@
 
 An open corpus of Azerbaijani text for language work: training and testing language models, spell-checkers, script converters and search. This repository holds the collectors, the permissions register and the build. The data itself is published on Hugging Face, not here: [azadbilik/korpus](https://huggingface.co/datasets/azadbilik/korpus) (CC0).
 
-**Releases:** 2026-12-21, the first: 37,455 documents, 25.5M words (literature and parliament). Same day, second: train and test splits (268 held-out documents), 82 duplicates dropped, text normalised; 37,373 documents. 2026-12-22, third: literature test split 5% and a hard benchmark set. Same day, fourth: laws from e-qanun.az (57,522 acts, 68.4M words); 94,895 documents, 93.9M words. Fifth: everyday sentences from Tatoeba and Common Voice; 201,466 rows, 94.6M words.
+**Releases:** 2026-12-21, the first: 37,455 documents, 25.5M words (literature and parliament). Same day, second: train and test splits (268 held-out documents), 82 duplicates dropped, text normalised; 37,373 documents. 2026-12-22, third: literature test split 5% and a hard benchmark set. Same day, fourth: laws from e-qanun.az (57,522 acts, 68.4M words); 94,895 documents, 93.9M words. Fifth: everyday sentences from Tatoeba and Common Voice; 201,466 rows, 94.6M words. 2026-12-25, sixth: 24 authors newly found to be in the public domain (529 works) and kitabxana's additions since 2026-12-23; 204,145 documents, 95.1M words.
 
 ## Sources
 
 | Part | Source | Rights | State |
 |---|---|---|---|
-| Literature | [kitabxana.az](https://kitabxana.az), through `pnpm parse export-dataset` in [azadbilik/kitabxana](https://github.com/azadbilik/kitabxana) | Public domain (life + 70) | Released: 30,842 works, 9.0M words |
+| Literature | [kitabxana.az](https://kitabxana.az), through `pnpm parse export-dataset` in [azadbilik/kitabxana](https://github.com/azadbilik/kitabxana) | Public domain (life + 70) | Released: 33,442 works, 9.4M words |
 | Permitted works | Living authors and their families, kitabxana.az texts | The open licence each granted, from [`permissions/register.csv`](permissions/register.csv) | Register empty: needs entries |
 | Laws | [e-qanun.az](https://e-qanun.az), the Ministry of Justice's database of legal acts (`collectors/eqanun.mjs`) | Official acts, not protected by copyright | 57,530 acts with text, 68.4M words (built by `build/laws.mjs`; pardons and award decrees left out). Full texts load only from an Azerbaijani connection |
 | Parliament | [meclis.gov.az](https://meclis.gov.az): laws, resolutions, session transcripts (2005 on), current bills with each reading (`collectors/meclis.mjs`) | Official documents | Released: 6,365 documents, 16.2M words |
