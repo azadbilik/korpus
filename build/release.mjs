@@ -199,6 +199,7 @@ const vars = {
   dupes: fmt(dupes),
   normalized: fmt(normalized),
   erginWorks: fmt(kept(part.literature).filter((r) => r.source === 'ergin').length),
+  folkFormWorks: fmt(kept(part.literature).filter((r) => ['QOSMA', 'GERAYLI', 'BAYATI'].includes(r.form)).length),
   anthologyWorks: fmt(kept(part.literature).filter((r) => /^halle-(33543|35518)-/.test(r.id) && r.author_died_year == null).length),
   clozeItems: fmt(bench.cloze.length),
   diacItems: fmt(bench.diacritics.length),
