@@ -48,12 +48,32 @@ The prefaces were read after the decision. They do not say that living poets wer
 
 ## What the book says
 
-Read from the Halle scans on 2026-12-25: the front matter, glossary and indexes of both volumes in full, and 52 body pages sampled for footnotes. About 490 body pages were not read.
+Read from the Halle scans on 2026-12-25, in two passes: first the front matter, glossary, indexes and 52 sampled pages; then every body page of both volumes (570 pages), for headings, footnotes and anything in a poem that names a datable person or event. The footnotes were read in full; the poems were read for titles, refrains and named people, not line by line. A few gloss series in volume 2 (pp. 75–76, 96, 103–104, 154 of the scan) were seen only in part.
 
 - Mümtaz's preface (vol. 1, pp. 6–7, signed 10 June 1927): about three hundred poems; most "written down from people's mouths over many years", some copied from manuscript miscellanies (bəyaz) and loose leaves; only eleven printed before, seventy or eighty years earlier. He says 156 of the authors are known to him but gives no biographies because what he knows is full of gaps, and that no piece showed which century it was from.
 - H. Zeynallı's preface to vol. 2 (pp. 3–9) faults the book for giving no times, places or lives, and says the poets seem to be "people of one century, or of times very close to one another".
 - No statement anywhere that a poet is living, recently dead, or was met in person. No footnote on a sampled page gives a poet's dates.
 - Two poets could be dated from outside the book: Molla Cümə (1859 – May 1920, az.wikipedia) and Molla Məhəmməd Hidəci (born AH 1270; died AH 1346, i.e. 1927–28, per a 2020 Turkish article, or 1314 SH, i.e. 1935–36, per fa.wikipedia).
+
+### After reading every page
+
+- Still no footnote says a poet is living, gives a death year, or names a person a poem was collected from. Mümtaz's only personal recollection is of hearing a singer perform an anonymous song in Ashgabat. Of one poet he writes "I know nothing of this poet"; of another, "this is an old poet, not Əli Abbas Müznib" (who was alive in 1927).
+- The only years printed in the book are of earlier printings: 1856 and 185[2 or 6] (Mirzə Yusif Qarabaği's collection), 1867 (Bergé), "about eighty years ago" in Iran, and three booklets of 1917–20.
+- Most datable content is early: Shah Ismail, Shah Abbas, Vaqif's son, the fall of Gəncə (1804), Ağa Məhəmməd şah in Tiflis (1795), Shamil's war, Sultan Abdülmecid, the first samovars and lamps.
+- Poets whose poems were written after about 1870, with no death date in the book:
+
+| Poet | Works here | What dates the poem | Outside the book |
+|---|---|---|---|
+| Aşıqlı Aslan | 1 | gramophone, telephone, "blood unjustly shed in Iran": about 1905–1912 | nothing found. Mümtaz did not know him: "probably the poet's name was Aslan; this can be deduced from the last line" |
+| Şirvanlı Molla İsmayıl Qasir | 7 | the Baku millionaire Nağıyev | Mirzə İsmayıl Qasir of Lənkəran, died 1900 (1903 in one account); the same poems are in his 2015 collected works |
+| Şəkili Məhəmməd | 1 | Nasir al-Din Shah's arrival in Tiflis (1873, 1878 or 1889) | nothing found |
+| Göynüklü Mahmud əfəndi | 1 | a chronogram read, with low confidence, as AH 1303 (1885–86) | nothing found |
+| Dəhnəli Səməd əfəndi (Məhzun) | – | "when the lamp had just appeared" | nothing found |
+| Molla Məhəmməd Hidəci, Molla Cümə | 3, 1 | – | died 1927–36 and 1920 (above) |
+
+- Anonymous poems written late: «Pul» (Nağıyev, Baku oil), «Qars davası» (1877–78), «Barama», and one that mentions a Tsarist attack on Tabriz (1827 or 1909–11). These rest on the from-publication rule, not on a death.
+- **Aşıqlı Aslan is the weakest named entry.** A man writing around 1910 could have died after 1955. He is kept because the poem reached Mümtaz without an author and the name is only its closing signature, so it stands as a pen-name work, public domain 70 years after its 1928 publication. If he is ever identified with a death after 1955, the work should come out.
+- Net effect: the reading found no one who died after 1955 and no sign that Mümtaz printed living acquaintances, but it confirmed that a few poets were active within a lifetime of 1956. The decision stands, as a likelihood.
 
 ## What the folklore law says
 
