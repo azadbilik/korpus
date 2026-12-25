@@ -138,6 +138,7 @@ for (const f of ['cloze', 'diacritics', 'cloze_hard', 'diacritics_hard']) {
 if (process.argv.includes('--rebuild-hard')) execFileSync(process.execPath, [path.join(import.meta.dirname, 'benchmark.mjs')], { stdio: 'inherit' });
 execFileSync(process.execPath, [path.join(import.meta.dirname, 'baselines.mjs')], { stdio: 'ignore' });
 fs.copyFileSync(path.resolve(import.meta.dirname, '../benchmark/score.py'), path.join(REL, 'benchmark/score.py'));
+fs.copyFileSync(path.resolve(import.meta.dirname, '../benchmark/known-issues.csv'), path.join(REL, 'benchmark/known-issues.csv'));
 const scoreOf = (task, set, baseline) => JSON.parse(execFileSync('python3', ['-I', path.join(REL, 'benchmark/score.py'), task,
   path.join(REL, `benchmark/${set}.jsonl`), path.join(REL, `benchmark/baselines/${set}-${baseline}.jsonl`)], { encoding: 'utf8' })).all;
 const bench = Object.fromEntries(['cloze', 'diacritics', 'cloze_hard', 'diacritics_hard'].map((s) => [s, readJsonl(path.join(REL, `benchmark/${s}.jsonl`))]));
@@ -159,7 +160,7 @@ const base = {
 const upload = ['README.md', 'literature/README.md', 'literature/train.jsonl', 'literature/test.jsonl', 'literature/translations.jsonl',
   'literature/authors.jsonl', 'parliament/train.jsonl', 'parliament/test.jsonl',
   'benchmark/cloze.jsonl', 'benchmark/diacritics.jsonl', 'benchmark/cloze_hard.jsonl', 'benchmark/diacritics_hard.jsonl',
-  'benchmark/score.py', ...(laws.length ? ['laws/train.jsonl', 'laws/test.jsonl'] : []), ...(donations.length ? ['donations/train.jsonl', 'donations/test.jsonl'] : []),
+  'benchmark/score.py', 'benchmark/known-issues.csv', ...(laws.length ? ['laws/train.jsonl', 'laws/test.jsonl'] : []), ...(donations.length ? ['donations/train.jsonl', 'donations/test.jsonl'] : []),
   ...(sentences.length ? ['sentences/train.jsonl'] : [])];
 
 // The release date is the day the data last changed, not the day of the build: a rebuild that only

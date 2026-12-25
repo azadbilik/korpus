@@ -199,6 +199,8 @@ python benchmark/score.py diacritics benchmark/diacritics_hard.jsonl predictions
 
 Scores come overall and per part (literature, parliament). The script has no dependencies. Do not train on the test split if you report these scores.
 
+The sets are frozen, mistakes included. `benchmark/known-issues.csv` lists 38 literature items whose source text was corrected after the freeze (8 cloze, 15 hard cloze, 12 diacritics, 3 hard diacritics): mostly a dotless capital I or a stray İ («Iki» for «İki», «söhbətİ»), or an e for ə («ermeni»). In the diacritics items the reference sentence itself is misspelt, so a model that writes the word correctly loses the sentence. Scored without the 38, every row above moves by 0.8 points or less, except whole sentences in the first diacritics set, where the stronger models gain about 1.5 points (Claude Opus 5.6: 93.5% to 95.1%). The order of the rows holds, apart from two pairs a tenth or two apart that draw level.
+
 All the scores above, and a way to add a model, are on the [leaderboard](https://huggingface.co/spaces/azadbilik/leaderboard).
 
 ## Every row says where it came from
