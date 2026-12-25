@@ -210,7 +210,7 @@ Each row carries its source, URL, licence, how the text was made (`transcription
 ## Known gaps
 
 - {{erginWorks}} literature works from Muharrem Ergin's editions give old Turkic texts in Turkish scholarly transcription (â, and k for q), not today's Azerbaijani spelling; drop `source` = `ergin` if that matters. The benchmark leaves them out.
-- {{anthologyWorks}} literature works are by poets known only from Salman Mümtaz's anthology «El şairləri» (1927–28), with no death year of their own. They are taken as public domain because every poet in it who can be dated had died before it came out, and the poems printed without an author because that term runs from publication. To leave them out, drop rows whose `id` starts with `halle-33543` or `halle-35518` and whose `author_died_year` is empty.
+- {{anthologyWorks}} literature works are by poets known only from Salman Mümtaz's anthology «El şairləri» (1927–28), with no death year of their own. They are taken as public domain by inference: every poet in it who can be dated died before 1940, most of them in the 19th century or earlier. The poems printed without an author are public domain because that term runs from publication. To leave them out, drop rows whose `id` starts with `halle-33543` or `halle-35518` and whose `author_died_year` is empty.
 - Literature by authors still under copyright is left out ({{excludedWorks}} works on kitabxana.az), and so are folk literature and translations whose translator's dates are not checked.
 - Session transcripts start in December 2005, and the site keeps only the current bills.
 - {{pendingNote}}

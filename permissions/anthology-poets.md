@@ -4,7 +4,7 @@ Written 2026-12-25 for a decision. Not legal advice. Of the two points of law be
 
 ## Decision
 
-Alex, 2026-12-25: all 185 named poets are treated as public domain, and the 83 anonymous poems are taken in too. Mümtaz's prefaces and the folklore law remain unchecked. Applied as `diedBefore: 1956` on the 186 author files in kitabxana.
+Alex, 2026-12-25: all 185 named poets are treated as public domain, and the 83 anonymous poems are taken in too. Both were read afterwards, the same day (below): the prefaces neither confirm nor overturn the decision, and the folklore law is now noted in the dataset card. Applied as `diedBefore: 1956` on the 186 author files in kitabxana.
 
 ## The question
 
@@ -21,21 +21,22 @@ They split in two:
 
 Treat the 185 named poets as public domain, as a class, and record it as `diedBefore: 1956` with the anthology as the reason. The 83 anonymous poems are out of copyright on their own ground (published 1927–28 without an author); whether the corpus takes them is now only a question of its folk-literature policy, which today leaves them out.
 
-One check should come first, because it is the only thing likely to overturn this: read Mümtaz's prefaces to the two volumes and see whether he says he included living poets. The prefaces are not transcribed in kitabxana.
+The prefaces were read after the decision. They do not say that living poets were included, but the book does hold at least one who was alive in 1927, so the argument is one of likelihood, not proof.
 
 ## The case for
 
 - **Everything was written before 1928.** For a poet here to be protected in 2026, they must have lived at least 28 years after the book came out.
-- **Everyone in the book who can be dated was already dead.** The two volumes hold 204 poets. 19 can be dated in some way: 11 by a death year, the others by a birth year or a century. None of the 19 is placed later than the 19th century, except one who died in 1912. Among the 11 death years the median is 1847 and the earliest is 1550.
+- **Everyone in the book who can be dated died well before 1956.** The two volumes hold 204 poets. kitabxana dates 19 of them in some way, none later than the 19th century except one who died in 1912. Reading the book added two more (see "What the book says" below): Molla Cümə, who died in 1920, and Molla Məhəmməd Hidəci, who died in 1927–28 or 1935–36 depending on the source. Hidəci was alive when the first volume went to press.
 - **The hints inside the 186 point the same way.** Ten biographies carry something datable from Mümtaz's notes: a poem on the fall of Gəncə (1804), one on Ağa Məhəmməd şah's sack of Tiflis (1795), poems first written down in 1852 and 1856, one first printed in Germany in 1867. None describes a poet as living.
-- **The book's kind.** It is a collector's anthology of earlier folk poets, taken from manuscript miscellanies and earlier prints, with notes on variant readings. It is not a selection of contemporaries.
+- **The book's kind.** Mümtaz, his publisher and the second volume's preface all speak of the poets as the past («köhnə şairlər», «o zamanın»). The themes are largely 19th-century life under Russian rule.
 - **The term for a work published without a name, or under a pen-name, runs from publication.** These were published in 1927 and 1928, so that term ended decades ago whether it is counted as 50 or 70 years. It settles the anonymous poems, and it covers every poet here who is known only by a pen-name.
 - **Being wrong costs little.** A mistaken entry is one or two short poems, the texts are already readable on the site, and a rightholder who appears can have them removed from the next release.
 
 ## The case against
 
 - **There is no evidence for any one poet.** For 176 of the 186 the record is a name and a poem. The argument is about the group, and the project's rule so far has asked for something about the person: a death year, a birth year of 1845 or earlier, or a century.
-- **Mümtaz may have included people he knew.** He collected in the 1910s and 1920s. A poet who was 30 in 1927 could have died in the 1970s. Nothing shows he did this, but nothing rules it out until the prefaces are read.
+- **Mümtaz did include at least one living poet, and much of the book was taken down from speech.** He says he wrote most poems down "from people's mouths" over many years; Hidəci was alive in June 1927, and one anonymous poem names the oil millionaire Nağıyev, so it is from about 1880–1915. A poet who was 30 in 1927 could have died in the 1970s. So being in the book does not prove a death before 1927, only makes a death before 1956 likely.
+- **Some names are not authors.** Kərəm, Koroğlu, Qərib and Tahir Mirzə are heroes of dastans, listed as poets.
 - **Many names are bare pen-names** (Zabit, Həmrah, Zaman). They can never be checked against another source, and the same pen-name may belong to a different, later poet elsewhere in the library. For copyright this now helps (see the term for pen-name works); for getting the attribution right it still hurts.
 - **An open licence cannot be recalled.** Texts go out as public domain; copies already downloaded stay that way even if an entry is later withdrawn.
 - **It loosens the rule.** If a class argument is accepted here, the same argument will be made for the next anthology, where the evidence may be thinner. The 1980s anthology «Deyilən söz yadigardır» is the obvious case, and there it fails: many of its poets were alive when it was compiled.
@@ -43,7 +44,26 @@ One check should come first, because it is the only thing likely to overturn thi
 ## Two points of law
 
 - **Term for anonymous and pen-name works: confirmed.** It is counted from publication, not from a death (confirmed by Alex, 2026-12-25; Articles 25 and 26 of the Law on Copyright and Related Rights). What remains a judgement is which of the 185 count as pen-name authors: «Zabit» or «Həmrah» plainly do, «Şəkili Molla Qasım Zakir» gives a real name and falls back on the argument about the group.
-- **The folklore law: not checked.** Law 460-IIQ of 16 May 2003 protects "expressions of Azerbaijani folklore" without limit of time, as a kind of right separate from copyright, with a duty to name the source. Whether poems by named village poets count as folklore under it is unclear. If they do, a public-domain or CC0 label may not be the right one even where copyright has run out.
+- **The folklore law: read, see below.** Law 460-IIQ of 16 May 2003 protects "expressions of Azerbaijani folklore" without limit of time, as a kind of right separate from copyright, with a duty to name the source. Whether poems by named village poets count as folklore under it is unclear. If they do, a public-domain or CC0 label may not be the right one even where copyright has run out.
+
+## What the book says
+
+Read from the Halle scans on 2026-12-25: the front matter, glossary and indexes of both volumes in full, and 52 body pages sampled for footnotes. About 490 body pages were not read.
+
+- Mümtaz's preface (vol. 1, pp. 6–7, signed 10 June 1927): about three hundred poems; most "written down from people's mouths over many years", some copied from manuscript miscellanies (bəyaz) and loose leaves; only eleven printed before, seventy or eighty years earlier. He says 156 of the authors are known to him but gives no biographies because what he knows is full of gaps, and that no piece showed which century it was from.
+- H. Zeynallı's preface to vol. 2 (pp. 3–9) faults the book for giving no times, places or lives, and says the poets seem to be "people of one century, or of times very close to one another".
+- No statement anywhere that a poet is living, recently dead, or was met in person. No footnote on a sampled page gives a poet's dates.
+- Two poets could be dated from outside the book: Molla Cümə (1859 – May 1920, az.wikipedia) and Molla Məhəmməd Hidəci (born AH 1270; died AH 1346, i.e. 1927–28, per a 2020 Turkish article, or 1314 SH, i.e. 1935–36, per fa.wikipedia).
+
+## What the folklore law says
+
+Read on WIPO Lex on 2026-12-25 (the 2003 English text and the Azerbaijani text as amended to 2023); a reading, not legal advice.
+
+- Article 2.1.1 names "expressions of national and ashug poetry" and bayatı. The definition does not ask that the author be unknown, and does not say whether a poem by a named poet is covered.
+- The copyright law's Article 7 leaves folklore outside copyright; its Article 27 calls folklore public domain "protected by" the folklore law. Article 26 confirms 70 years from publication for anonymous and pen-name works.
+- Use inside Azerbaijan is free. The duties are to name the source and the place or community of origin (Article 8), and not to distort the text or pass it off as one's own or another country's (Article 9). Protection has no time limit.
+- Article 6.3 (added 2011): foreign persons need a state body's permission, and pay a fee, for commercial use outside Azerbaijan.
+- The dataset card says this since 2026-12-25.
 
 ## If accepted
 
